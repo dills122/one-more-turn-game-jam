@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Going, Going, Goblin! • The Six Seals</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#211328;--gold:#ffda7c;--cream:#fff0d2;--mint:#9dffca;--rose:#ff977e;--wood:#532b40;--accent:#773448;color-scheme:dark}
+body{background:radial-gradient(ellipse at center,#47213e,#120d1a 75%);margin:0;height:100dvh;overflow:hidden;color:var(--cream);font:700 18px/1.23 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button{color:inherit;font:inherit;cursor:pointer;user-select:none;outline-offset:4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid white}
+#frame{position:absolute;top:50%;left:50%;width:1152px;height:732px;transform:translate(-50%,-50%) scale(var(--scale,1));isolation:isolate}
+main{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;border-radius:22px;border:3px solid #945356;background:#291932;box-shadow:0 20px 70px #0008}
+#stage,#fx,#shade{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:20px}
+#stage{z-index:-2;background:radial-gradient(ellipse at 50% 46%,var(--accent),#271831 74%)}
+.diamond{position:absolute;inset:0;opacity:.13;background:repeating-linear-gradient(57deg,#ffda8c40 0 3px,transparent 3px 37px),repeating-linear-gradient(-57deg,#ffda8c40 0 3px,transparent 3px 37px)}
+.spot{position:absolute;left:0;top:72px;width:100%;height:440px;background:linear-gradient(#ffbd6b48,#ffdf9511);clip-path:polygon(36% 0,66% 0,100% 100%,0 100%)}
+.curtain{position:absolute;top:60px;bottom:0;left:0;width:255px;background:repeating-linear-gradient(108deg,#6b1d40 0,#b53553 20px,#511a39 43px,#441637 48px);clip-path:polygon(0 0,100% 0,84% 16%,58% 29%,27% 39%,50% 68%,0 90%);filter:hue-rotate(var(--hue,0deg))}
+.curtain:before{content:"";position:absolute;width:111px;height:24px;border-radius:50%;background:linear-gradient(#613138,#ffbd64 40%,#ac5b31 76%,#552036);transform:rotate(-11deg);top:37%;left:-18px}
+.curtain.r{transform:scaleX(-1);left:auto;right:0}
+.bulbs{position:absolute;top:70px;left:0;right:0;height:18px;background:radial-gradient(circle,#fff5bf 2px,#ffb764 4px,#ffc55d36 6px,transparent 10px) 0 0/32px 18px}
+#dust i{position:absolute;width:4px;height:4px;background:#ffda8f;box-shadow:0 0 8px #ffbd64;transform:rotate(45deg);animation:drift 5s ease-in-out infinite alternate}
+@keyframes drift{from{opacity:.12;transform:translateY(6px) rotate(45deg)}to{opacity:.72;transform:translateY(-15px) rotate(170deg)}}
+header,footer,#guidance{display:flex;align-items:center;justify-content:space-between;gap:13px;padding:0 28px}
+header{background:linear-gradient(#402139,#26182f);border-bottom:3px solid #ac6e4f;height:70px}
+h1,h2,h3,p{margin:0}
+h1{font:bold italic 32px Georgia,serif;letter-spacing:-1.2px;color:#fff0c3;text-shadow:0 3px #85343e}
+h1 em{color:var(--gold)}
+small,.label{font:850 14px/1.25 system-ui;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+#chapter{margin-right:auto;padding-left:22px;border-left:2px solid #9b5658;margin-left:10px;font:700 21px Georgia}
+#chapter small{display:block;font-size:12px}
+.icon{display:grid;place-items:center;padding:0;width:42px;height:42px;background:#372037;border:2px solid #8a5663;border-radius:50%;color:#ffdea8}
+.icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.icon:hover{background:#774149}
+#quota{display:flex;align-items:center;gap:12px;font-size:25px;margin-right:9px}
+#quota .label{display:block;margin-bottom:6px;font-size:13px}
+.meter{display:block;height:10px;border-radius:6px;background:#0f0a1b;overflow:hidden;width:127px}
+#fill{display:block;width:0%;height:100%;background:linear-gradient(90deg,#ed9347,var(--gold));transition:width .4s ease-out}
+#score{color:var(--gold)}
+#score span{color:var(--cream);font-size:20px}
+.coin{display:inline-block;background:#ffd253;border:2px solid #ffed95;border-radius:50%;height:1em;width:1em;box-shadow:inset 0 0 0 .14em #df8729,0 .11em #aa5024;vertical-align:-.12em}
+#lot{margin:21px auto 0;display:flex;align-items:center;width:871px;height:137px;border-radius:18px;background:linear-gradient(105deg,#482139,#271831 58%,#37203b);border:2px solid #edab67;box-shadow:0 0 0 5px #32192c,0 8px #1a1023,0 12px 40px #1c0b2455,inset 0 0 0 5px #401f39;position:relative;padding:0 27px 0 18px;gap:19px}
+#art{position:relative;width:127px;height:123px;background:radial-gradient(closest-side,#ffcc7b82,transparent);flex:none;display:grid;place-items:center}
+#art:before{content:"";position:absolute;inset:8px;border:2px dashed #ffc57a78;border-radius:50%;animation:turn 80s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#art svg{width:111px;height:111px;filter:drop-shadow(0 5px 0 #1e0d25);animation:float 3s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-4px) rotate(3deg)}}
+#detail{flex:1}
+h2{font:bold 33px Georgia;color:var(--gold);margin:2px 0 5px}
+#lotNo{color:#f1b6a1;font-size:13px}
+#effect{font-weight:600;max-width:425px;line-height:1.25}
+#bidBox{border-left:2px solid #744157;text-align:center;width:224px;padding-left:23px}
+#value{font:900 46px/1.08 system-ui;display:block}
+#value .coin{font-size:.53em;vertical-align:0;margin-right:10px}
+#value em{color:var(--mint);font-size:26px;font-style:normal}
+#pips{display:flex;justify-content:center;margin:8px 0 6px;gap:7px}
+#pips i{width:22px;height:8px;border-radius:5px;background:#584159}
+#pips .live{background:var(--gold);box-shadow:0 0 8px #ffad4355}
+#calls{font-size:15px;color:#eacddf}
+#stamp{position:absolute;left:16px;top:42px;transform:rotate(-13deg);background:#92233c;border:4px double #fff2ce;color:#fff2ce;font:900 31px Georgia;padding:4px 10px;box-shadow:0 3px #300d24;z-index:2}
+#rule{text-align:center;margin-top:13px;color:#ffe1ab;font-size:17px;text-shadow:0 2px 3px #211329}
+#rule b{color:white}
+#booth{display:flex;position:absolute;top:268px;left:30px;right:30px;justify-content:space-evenly}
+.guest{height:257px;width:300px;position:relative;display:block;background:none;padding:0;border:0;text-align:left}
+.gob{width:201px;position:absolute;bottom:55px;left:2px;transform-origin:center bottom;transition:filter .22s,transform .2s;filter:drop-shadow(0 3px 1px #2212227a)}
+.paddle{display:grid;position:absolute;right:9px;top:29px;width:116px;height:116px;background:radial-gradient(circle at 50% 18%,#fff9c8,#ffcd65);color:#381d32;border:5px solid #bf673a;border-radius:50%;box-shadow:0 0 0 4px var(--ink),0 7px 0 4px #391732,inset 0 0 0 3px #fff9ca,inset 0 -8px #f3b554;align-items:center;justify-content:center;z-index:1;font:1000 42px/1 system-ui;letter-spacing:-2px;transform-origin:center 140%;animation:bob 2.6s ease-in-out infinite}
+.guest:nth-child(2) .paddle{animation-delay:-1.2s}
+.guest:nth-child(3) .paddle{animation-delay:-.7s}
+.guest:nth-child(4) .paddle{animation-delay:-1.8s}
+.stick{position:absolute;width:21px;height:108px;background:#d98a47;top:114px;right:56px;border:5px solid var(--ink);border-radius:12px;box-shadow:inset 4px 0 #ffe797;transform:rotate(1deg)}
+.stick:after{content:"";position:absolute;top:43px;left:-12px;width:28px;height:26px;background:var(--skin);border:4px solid var(--ink);border-radius:45%}
+kbd{font:800 14px/22px system-ui;letter-spacing:0;background:#211229ba;border:1px solid #ce94a3;border-radius:6px;display:inline-block;min-width:24px;text-align:center;color:#fff0dd;vertical-align:2px}
+.paddle kbd{position:absolute;right:0;top:-8px;background:var(--ink);color:white;border:2px solid var(--cream);font-size:16px;line-height:26px;width:29px}
+.guest.hot .paddle{background:#afffd3;box-shadow:0 0 0 5px #ffe7aa,0 0 40px #ffc23280;animation:none;transform:translateY(-7px) rotate(6deg)}
+.guest:active:not([aria-disabled=true]) .paddle{transform:translateY(4px) scale(.91)}
+@keyframes bob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-4px)}}
+.guest[aria-disabled=true] .paddle{font-size:19px;letter-spacing:0;animation:none;width:108px;height:46px;border:3px solid #ffe793;box-shadow:0 4px #201028;border-radius:16px;top:115px;background:#2f695b;color:#bcffdc}
+.guest[aria-disabled=true] .stick{display:none}
+.guest[aria-disabled=true]{cursor:help}
+.guest.out .gob{filter:brightness(.68) saturate(.54);transform:translateY(10px) rotate(-5deg)}
+.guest.out .paddle{background:#3d273e;color:#e2c7cd;border-color:#8d6374;top:129px}
+.guest.folds .paddle{background:#ffb495;animation:none}
+.guest.folds .paddle:after{content:"Folds";position:absolute;bottom:-9px;left:16px;font:900 16px system-ui;color:white;letter-spacing:0;background:#942745;border-radius:12px;padding:3px 14px}
+.guest.win .gob{filter:drop-shadow(0 0 12px #ffbf5c)}
+.card{position:absolute;text-align:center;left:0;bottom:0;width:100%;height:65px;background:linear-gradient(#452439,#26162d);border-radius:13px;border:2px solid #af6b64;box-shadow:0 5px #1b1123;padding:4px 9px;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-around}
+.lead .card{border-color:var(--mint)}
+.who{font:bold 25px Georgia;color:#fff3d0}
+.money{font-size:22px;color:var(--gold)}
+.money .coin{margin-right:8px;font-size:17px}
+.limit{color:#efd0d9;grid-column:1/-1;font-size:15px}
+.trinkets{position:absolute;top:-1px;left:3px;display:flex;gap:5px;z-index:2}
+.trinkets span{font-size:13px;color:#ffdc90;border-radius:9px;border:1px solid #da9247;background:#28132e;padding:2px 6px}
+.four .guest{width:253px}
+.four .gob{width:181px;left:-8px}
+.four .paddle{width:99px;height:99px;font-size:37px;top:40px}
+.four .stick{right:50px}
+#rail{position:absolute;top:444px;background:linear-gradient(#ffb668,#8e4036 6%,#5c2833 14%,#31192d 82%);height:86px;width:100%;z-index:-1}
+#guidance{position:absolute;top:536px;left:0;right:0;height:73px;padding:3px 36px;background:#24162b}
+#hint{flex:1;font-size:19px}
+#hint b{color:var(--gold)}
+#hint small{display:block;margin-bottom:4px;color:var(--mint);letter-spacing:1px}
+footer{position:absolute;bottom:0;left:0;right:0;height:118px;border-top:4px solid #ad6451;background:linear-gradient(#61374b,#321b32);padding:0 35px;gap:18px}
+.action{background:linear-gradient(#65384f,#44243f);border:2px solid #bb7880;border-radius:12px;padding:11px 15px;box-shadow:0 4px 0 #180e1f;font-size:17px}
+.action:enabled:hover,#hammer:enabled:hover,.ticket:hover,.pick:hover{filter:brightness(1.16);border-color:#ffdf91}
+.action:enabled:active,#hammer:enabled:active,.ticket:active{transform:translateY(4px);box-shadow:none}
+.action:disabled{opacity:.48}
+.action small{display:block;letter-spacing:.5px;font-size:12px;margin-top:4px}
+#power{width:172px;padding:7px 4px;border-color:var(--gold);color:var(--gold)}
+#power.armed,.primary{background:linear-gradient(#ffe49a,#ffc35d);border-color:#ffedab;color:var(--ink)}
+#power.armed small{color:#6a2c36}
+#ledger{height:73px;width:153px;flex:none;font-size:19px}
+#line{flex:1;display:flex;justify-content:center;gap:9px}
+.ticket{width:87px;position:relative;height:80px;background:#2e192e;border:2px solid #98605e;border-radius:10px;padding:1px;display:grid;place-items:center;font-size:14px}
+.ticket svg{width:46px;height:46px}
+.ticket.current{border-color:#ffdd83;background:#674053;box-shadow:0 0 12px #ffad4736;color:var(--gold)}
+.ticket.past svg{opacity:.6}
+.ticket.past{color:var(--mint)}
+#hammer{position:relative;width:270px;height:78px;background:linear-gradient(#ffe9a8,#ffb343);border:3px solid #ffeaad;border-radius:16px;color:var(--ink);box-shadow:0 6px #a54b35,0 10px #24102c;padding-left:97px;font:950 22px/1.1 system-ui}
+#hammer:disabled{filter:grayscale(.56);opacity:.73}
+#hammer small{font-size:12px;display:block;color:#57323d;margin-top:5px}
+#hammer svg{position:absolute;width:120px;height:111px;top:-22px;left:-6px;overflow:visible}
+#mallet{transform-origin:108px 48px;transform:rotate(33deg)}
+#hammer:enabled:hover #mallet{transform:rotate(44deg)}
+#fx{z-index:5}
+.particle{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
+.float{font:900 26px system-ui;color:#ffda73;text-shadow:0 3px 0 #2c1231,2px 0 0 #2c1231,-2px 0 0 #2c1231}
+#toast{position:absolute;top:78px;left:50%;transform:translateX(-50%);background:#fff1ca;color:var(--ink);box-shadow:0 4px #251427;border-radius:12px;padding:9px 22px;z-index:4}
+#shade{background:#130b1edb;display:grid;place-items:center;z-index:6;pointer-events:auto}
+#dialog{position:relative;text-align:center;background:linear-gradient(150deg,#55283c,#322039 65%);border:3px solid #d09b62;padding:29px 37px;border-radius:21px;box-shadow:0 15px 60px #0008;width:890px;max-height:696px;overflow:auto;outline:none}
+#dialog h2{font-size:41px;margin:5px 0 10px}
+#dialog p{margin:8px auto;max-width:735px;line-height:1.38;font-weight:600}
+#dialog b{color:var(--gold)}
+#dialog .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:23px}
+#dialog .close{position:absolute;right:14px;top:14px}
+#dialog .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px auto}
+.pick{border-radius:14px;border:2px solid #a3656a;padding:15px;background:#28172d;display:flex;align-items:center;text-align:left;gap:15px;font-size:16px;line-height:1.36}
+.pick svg{width:68px;height:68px;flex:none}
+.pick strong{font:bold 24px Georgia;color:var(--gold);display:block;margin-bottom:5px}
+.pick.picked{border-color:var(--mint);background:#244138}
+#dialog .muted{color:#e5c2d4;font-size:16px}
+#dialog .tally{font:bold 36px Georgia;color:var(--mint);margin:12px 0}
+#dialog .fine{font-size:15px}
+#dialog .book{display:grid;gap:6px;margin:12px auto}
+.entry{display:flex;align-items:center;gap:13px;background:#23152d;border-radius:10px;text-align:left;padding:5px 12px;font-size:15px;min-height:56px}
+.entry.here{box-shadow:0 0 0 2px #fab957}
+.entry svg{width:47px;height:47px;flex:none}
+.entry .desc{flex:1;font-weight:600}
+.entry b{font-size:17px}
+.entry .action{padding:7px;font-size:15px;min-width:103px}
+.entry .steps{text-align:center;min-width:163px}
+.entry .steps span{display:inline-block;margin:0 4px;color:#ffdc89}
+.chips{display:flex;gap:7px;justify-content:center;margin:12px 0}
+.chips div{background:#211329;border:1px solid #925873;border-radius:10px;padding:10px;min-width:86px}
+.chips b{display:block;font-size:23px}
+textarea,input{border:2px solid #ce945a;border-radius:12px;width:92%;font:17px monospace;background:#24122a;color:#fff5dc;padding:12px}
+#dialog .status{color:#a7ffcf}
+#dialog .sigil{display:block;width:115px;margin:3px auto;filter:drop-shadow(0 0 26px #ffc05560)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.eyes,.pupils,.grin,.brow{transform-origin:100px 85px;transition:transform .18s ease}
+.eyes{animation:blink 5.6s infinite}
+.guest:nth-child(2) .eyes{animation-delay:-1.8s}
+.guest:nth-child(3) .eyes{animation-delay:-3.4s}
+.guest:nth-child(4) .eyes{animation-delay:-4.7s}
+@keyframes blink{0%,90%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.1)}}
+.frown,.out .grin{display:none}
+.out .frown{display:block}
+.out .pupils{transform:translate(-4px,6px)}
+.out .brow{transform:translateY(6px)}
+.win .grin,.hot .grin{transform-origin:100px 117px;transform:scale(1.08,1.28)}
+.win .brow,.hot .brow{transform:translateY(-5px)}
+.hot .pupils{transform:translate(-4px,-5px) scale(1.1)}
+#hammer svg{width:103px;height:93px;left:0;top:-11px;pointer-events:none}
+#mallet{transform:rotate(26deg)}
+#hammer:enabled:hover #mallet{transform:rotate(34deg)}
+.guest:focus-visible{outline:none}
+.guest:focus-visible .card{box-shadow:0 0 0 3px white}
+.guest[aria-disabled=true]:focus-visible .card{box-shadow:0 0 0 2px #fff5d7}
+#chapter small{letter-spacing:1.3px}
+#dialog .book{gap:5px}
+#dialog .book .entry{min-height:54px;padding-block:4px}
+#dialog .book+.actions{margin-top:16px}
+#hint{line-height:1.18}
+#hint small{font-size:14px}
+#frame.tall{width:770px;height:1050px}
+.tall header{height:104px;gap:10px;padding:0 18px}
+.tall h1{font-size:29px;max-width:193px}
+.tall #chapter{margin:0;font-size:20px;padding-left:11px;width:172px}
+.tall #chapter small{font-size:12px}
+.tall .meter{width:105px}
+.tall #quota{margin-right:0;gap:6px;font-size:22px}
+.tall #quota .label{font-size:11px}
+.tall .bulbs{top:103px}
+.tall #lot{width:726px;padding:0 15px;height:145px;gap:12px;margin-top:23px}
+.tall #bidBox{width:170px;padding-left:11px}
+.tall #name{font-size:28px}
+.tall #art{width:109px}
+.tall #rule{margin:13px auto;width:700px;height:44px;display:grid;place-items:center;font-size:17px}
+.tall #booth{left:15px;right:15px;top:350px;gap:9px}
+.tall .guest{width:231px;height:293px}
+.tall .gob{width:172px;bottom:65px;left:-4px}
+.tall .guest .paddle{width:104px;height:104px;right:3px;top:31px}
+.tall .guest[aria-disabled=true] .paddle{width:99px;height:45px;top:145px}
+.tall .stick{right:43px;top:122px}
+.tall .stick:after{top:62px}
+.tall .card{height:78px}
+.tall .four .guest{width:176px}
+.tall .four .gob{width:151px;bottom:69px;left:-4px}
+.tall .four .guest .paddle{width:89px;height:89px;font-size:32px;top:30px}
+.tall .four .guest[aria-disabled=true] .paddle{top:62px;width:112px;height:41px;font-size:19px}
+.tall .four .stick{right:18px;top:92px;height:140px;transform:rotate(-8deg)}
+.tall .four .stick:after{top:91px}
+.tall .four .limit{font-size:14px}
+.tall .four .trinkets{gap:2px}
+.tall .four .trinkets span{font-size:12px;padding:2px 4px}
+.tall #rail{top:546px;height:109px}
+.tall #guidance{top:658px;height:151px;padding:0 19px 12px;flex-wrap:wrap;justify-content:center;gap:5px 12px}
+.tall #hint{flex-basis:100%;order:-1;text-align:center;font-size:20px}
+.tall footer{height:230px;padding:9px 24px 16px;flex-wrap:wrap;gap:12px;justify-content:center}
+.tall #line{flex-basis:100%;order:-1}
+.tall #ledger{width:248px}
+.tall #hammer{width:335px}
+.tall #dialog{width:733px;max-height:1010px;padding:23px}
+.tall .entry{flex-wrap:wrap}
+.tall .entry .desc{min-width:220px}
+.tall #dialog .book .entry{min-height:84px}
+.tall .chips div{min-width:78px}
+.tall #dialog .grid{grid-template-columns:1fr}
+.tall #toast{width:max-content;top:125px}
+/* The next movable lots share the ledger's mint ink. */
+#ledger.ready{background:linear-gradient(#276158,#193644);border-color:var(--mint);color:var(--mint);animation:invite 2s ease-in-out 2}
+#ledger.ready small{color:#ffe6a1}
+.ticket.canMove{border-color:#83c8a8}
+.ticket.canMove:before{content:"‹";position:absolute;top:3px;left:3px;width:16px;height:16px;line-height:13px;border-radius:50%;font-size:21px;color:var(--ink);background:var(--mint);z-index:1}
+@keyframes invite{40%{transform:translateY(-3px);box-shadow:0 4px 0 #180e1f,0 0 22px #7affb976}}
+.entry.selected{box-shadow:0 0 0 2px var(--mint);background:#283544}
+#effect{font-size:19px;line-height:1.22;color:#fff4dc}
+.trinkets{gap:4px}
+.trinkets span{font-weight:800;font-size:15px;background:#28152e;color:#ffe6af;line-height:1.1}
+.trinkets .pair{background:#254a40;color:var(--mint);border-color:var(--mint)}
+.trinkets .dangerFlag{background:#78263c;border-color:#ffb18b;color:#fff2e1}
+.guest.danger .card{border-color:#ffb288}
+.guest .limit b{color:#ffbd92}
+.guest.danger .paddle{background:#7d2e43;color:#fff1bd}
+.entry .desc{font-size:16px;line-height:1.17}
+.entry .steps span{font-size:16px}
+#dialog .book .entry .desc b{font-size:17px}
+#dialog .book .entry .steps{min-width:140px}
+#dialog .book .entry .steps span{margin:0 3px}
+.tall .trinkets .dangerFlag{font-size:12px}
+.tall #effect{font-size:18px}
+.tall .four .limit b{font-size:12px}
+.tall #rule{display:block;max-width:684px}
+
+</style>
+</head>
+<body>
+<div id="frame">
+<main>
+<div id="stage" aria-hidden="true">
+<div class="diamond"></div><div class="spot"></div><div class="curtain l"></div><div class="curtain r"></div>
+<div class="bulbs"></div><div id="dust"></div>
+</div>
+<header>
+<h1>Going, Going, <em>Goblin!</em></h1>
+<div id="chapter"></div>
+<div id="quota"><div><span id="goalName" class="label">Quota</span><span class="meter"><i id="fill"></i></span></div><i class="coin"></i><strong id="score"></strong></div>
+<button id="mute" class="icon" title="Toggle sound (M)"></button>
+<button id="menu" class="icon" aria-label="House menu" title="House menu (Esc)"><svg viewBox="0 0 32 32"><path d="M5 8H27M5 16H27M5 24H27"/></svg></button>
+</header>
+<section id="lot">
+<div id="art" aria-hidden="true"></div>
+<div id="detail"><div id="lotNo" class="label"></div><h2 id="name"></h2><p id="effect"></p></div>
+<div id="bidBox"><span id="now" class="label">Current bid</span><strong id="value"></strong><div id="pips"></div><div id="calls"></div></div><div id="stamp" hidden>SOLD!</div>
+</section>
+<div id="rule"></div>
+<section id="booth" aria-label="Bidders"></section>
+<div id="rail"></div>
+<div id="guidance"><button id="power" class="action" hidden></button><div id="hint" role="status"></div><button id="undo" class="action" title="Undo one action, including a sale (Z)">↶ Undo <kbd>Z</kbd></button><button id="retry" class="action" title="Retry this lot (R)">Retry <kbd>R</kbd></button></div>
+<footer><button class="action" id="ledger">Ledger <kbd>L</kbd><small>Plan & rewind</small></button><div id="line"></div>
+<button type="button" id="hammer">
+<svg viewBox="0 0 126 112" aria-hidden="true">
+<defs><linearGradient id="wood"><stop stop-color="#532237"/><stop offset=".3" stop-color="#dd8554"/><stop offset=".65" stop-color="#9d4031"/><stop offset="1" stop-color="#532237"/></linearGradient><linearGradient id="brass"><stop stop-color="#dd772d"/><stop offset=".3" stop-color="#fff8bd"/><stop offset=".6" stop-color="#ffbe3b"/><stop offset="1" stop-color="#b75c31"/></linearGradient></defs>
+<g stroke="#321930" stroke-width="4" stroke-linejoin="round">
+<path d="M10 101V91Q10 86 42 86T74 91V101Z" fill="url(#wood)"/>
+<ellipse cx="42" cy="90" rx="32" ry="5" fill="url(#brass)"/>
+<g id="mallet"><path d="M40 43L106 39Q120 48 106 57L40 53Z" fill="#8c3d38"/>
+<path d="M75 44L106 42" stroke="#ffc484" stroke-width="3"/>
+<rect x="21" y="20" width="43" height="57" rx="7" fill="url(#wood)"/>
+<rect x="17" y="16" width="51" height="13" rx="4" fill="url(#brass)"/>
+<rect x="17" y="68" width="51" height="13" rx="4" fill="url(#brass)"/>
+<path d="M43 31L54 48L43 65L32 48Z" fill="url(#brass)" stroke-width="3"/>
+</g></g></svg><span id="action"></span><small>Space</small></button>
+</footer>
+<div id="toast" hidden></div>
+</main>
+<div id="fx"></div>
+<div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1"></section></div>
+</div>
+<script>
+'use strict'
+const pools=[[[1,46,51],[2,42,47],[3,44,49],[4,46,51],[5,46,51],[6,43,48],[7,44,49],[8,46,51],[9,42,47],[10,46,51],[11,45,51],[12,46,51]],[[1,69,85],[2,69,85],[3,69,85],[4,69,85],[5,69,85],[6,69,85],[7,69,85],[8,69,85],[9,69,85],[10,69,85],[11,69,85],[12,69,85]],[[1,106,118],[2,102,114],[3,106,124],[4,95,106],[5,106,123],[6,103,115],[7,105,117],[8,98,109],[9,106,120],[10,106,119],[11,101,113],[12,106,124]],[[1,98,109],[2,100,117],[3,100,114],[4,100,117],[5,100,117],[6,97,108],[7,99,111],[8,100,117],[9,97,108],[10,100,117],[11,100,112],[12,100,113]],[[1,160,182],[2,160,186],[3,160,187],[4,158,176],[5,160,186],[6,160,186],[7,160,191],[8,160,192],[9,160,188],[10,160,187],[11,160,187],[12,160,183]],[[4,139,160],[6,139,160],[7,133,148],[9,127,142],[11,139,156],[12,123,137],[13,125,139],[14,129,144],[15,128,143],[18,139,160],[19,139,160],[20,135,151]]]
+
+// The auction ledger is entirely deterministic. Only the optional remix uses a seed.
+const names=['Pip','Fig','Duke','Moss']
+const relics={
+ glove:['Pickpocket’s Glove','After every sale, steal 2 coins from each rival.','Glove'],
+ mint:['Pocket Mint','Earn 3 coins each time someone outbids you.','Mint'],
+ crown:['King’s Crown','Double all your future raises.','Crown'],
+ tooth:['Dragon’s Tooth','Last lot! Make every coin count.','Tooth'],
+ rain:['Thunder Jar','Shower every purse with 4 coins on sale.','Rain'],
+ bell:['Curfew Bell','Lose one call on every later lot.','Bell'],
+ sun:['Sun Dial','One extra call on every later lot.','Dial'],
+ boots:['Slippers of Silence','All your future raises become +1.','Boots'],
+ egg:['Phoenix Egg','Collect 4 coins after every sale, including this one.','Egg'],
+ fish:['Bottomless Koi','Give each rival 2 coins after every sale.','Koi'],
+ gem:['Blood Ruby','Earn 7 extra for selling to Duke.','Ruby'],
+ key:['Skeleton Key','Earn 7 extra for selling to Pip.','Key'],
+ mirror:['Magic Mirror','After paying, swap purses with the richest rival.','Mirror'],
+ skull:['Gilded Skull','Earn 6 extra for a sale on the very last call.','Skull'],
+ moon:['Paper Moon','Earn 6 extra for selling in exactly three calls.','Moon'],
+ lock:['Soul Lantern','Must sell to win. Earn 8 extra if all four goblins win a lot.','Soul']
+}
+const nights=[
+ ['The Estate','Sell four relics to break the first seal.','Reach the quota in four sales.',[17,17,24],46,51,[
+ ['glove','22A',[8,8,18]],['mint','543',[15,15,10]],['crown','336'],['tooth','455']]],
+ ['The Rush','The gallery has a train to catch.','+5 on any sale in one or two calls.',[21,25,21],69,85,[
+ ['rain','633'],['bell','236'],['glove','734'],['gem','424'],['skull','345']]],
+ ['The Collectors','Moss joins the bidding. Regulars get a subsidy.','+6 when a previous winner buys again.',[23,22,26,20],106,124,[
+ ['boots','3355'],['egg','5233'],['mint','7243'],['moon','2463'],['key','4383'],['crown','6534']]],
+ ['The Masquerade','One mask per turn. Track who leaves the floor.','Each winner sits out the next lot.',[26,25,31,22],100,117,[
+ ['mirror','4337'],['sun','1343'],['crown','5246'],['fish','8332'],['gem','2475'],['skull','5524']]],
+ ['The Red Moon','Get them to their last coin or their limit.','+8 if the buyer pays their exact maximum.',[27,28,32,27],160,192,[
+ ['egg','6254',[17,14,16,14]],['boots','7533',[13,18,14,10]],['glove','2554',[16,19,17,22]],['rain','3327',[17,14,18,17]],['mirror','5325',[19,17,17,18]],['moon','6345',[14,18,15,13]],['key','5423']]],
+ ['The Last Seal','Two purchases and a buyer leaves for good.','Two wins retire a buyer. You must sell the Lantern.',[34,28,36,31],139,160,[
+ ['sun','3374'],['glove','5473'],['mint','6345'],['mirror','2745'],['egg','6354'],['skull','3566'],['lock','7746']]]
+]
+const clone=o=>JSON.parse(JSON.stringify(o))
+function drawDeal(n,seed){
+ if(!seed)return [0,nights[n][4],nights[n][5]]
+ let value=Math.imul(seed^(n+1)*703,0x45d9f3b)
+ value=Math.imul(value^(value>>>16),0x45d9f3b)
+ return pools[n][((value^(value>>>16))>>>0)%pools[n].length]
+}
+function cleared(st){
+ return st.gold>=drawDeal(st.n,st.seed)[1]&&(st.n!==5||st.owners.lock>=0)
+}
+function setup(n,tool=0,charm=0,seed=0){
+ const def=nights[n],money=def[3].slice(),ids=money.map((_,i)=>i)
+ let list=def[6].map(([id,steps,limit])=>({id,steps:[...steps].map(x=>parseInt(x,16)),limit:limit?.slice()}))
+ if(seed){
+  let x=(drawDeal(n,seed)[0]+131*n)>>>0
+  const pick=k=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return Math.floor(k*x/4294967296)}
+  const shuffle=arr=>{for(let i=arr.length-1;i;i--){let j=pick(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}}
+  shuffle(money)
+  list.forEach(l=>{shuffle(l.steps);if(l.limit)shuffle(l.limit)})
+  const end=list.pop();shuffle(list);list.push(end)
+ }
+ return {n,seed,ids,tool:n?tool:0,charm:n>2?charm:0,list,money,charges:n?2:0,swaps:n?2:0,
+  price:0,bids:[],owners:{},sales:[],gold:0,idx:0,sold:false}
+}
+function lot(s){return s.list[s.idx]}
+function topBid(s){return s.bids.length?s.bids[s.bids.length-1].i:-1}
+function wins(s,i){return s.sales.filter(t=>t.win===i).length}
+function absent(s,i){
+ if(s.n===3&&s.sales.at(-1)?.win===i)return 'Resting'
+ if(s.n===5&&wins(s,i)>=2)return 'Retired'
+ return ''
+}
+function calls(s){return 5+(s.owners.sun>=0?1:0)-(s.owners.bell>=0?1:0)}
+function cap(s,i,l=lot(s)){return Math.min(s.money[i],l.limit?.[i]??1000)}
+function raise(s,i,l=lot(s)){
+ return s.owners.boots===i?1:l.steps[i]*(s.owners.crown===i?2:1)
+}
+function legal(s,i,alt=false){
+ if(s.sold||!s.ids.includes(i)||s.bids.length>=calls(s)||topBid(s)===i||absent(s,i))return false
+ if(alt&&(!s.charges||!s.tool))return false
+ const price=s.price+(alt&&s.tool===1?1:raise(s,i))
+ return price<=Math.min(s.money[i]+(alt&&s.tool===2?5:0),lot(s).limit?.[i]??1000)
+}
+function choices(s,alt=false){return s.ids.filter(i=>legal(s,i,alt))}
+function bid(s,i,alt=false){
+ const prev=topBid(s)
+ if(alt){s.charges--;if(s.tool===2)s.money[i]+=5}
+ const inc=alt&&s.tool===1?1:raise(s,i)
+ s.price+=inc;s.bids.push({i,alt,inc})
+ if(prev>=0&&prev===s.owners.mint)s.money[prev]+=3
+}
+function value(s){
+ const w=topBid(s),price=s.price,l=lot(s).id,b=s.bids.length,add=[]
+ if(w<0)return {amount:0,add}
+ if(s.n===1&&b<=2)add.push(['Rush',5])
+ if(s.n===2&&wins(s,w))add.push(['Collector',6])
+ if(s.n===4&&price===cap(s,w))add.push(['Exact',8])
+ if(l==='gem'&&w===2||l==='key'&&w===0)add.push(['Favorite',7])
+ if(l==='moon'&&b===3||l==='skull'&&b===calls(s))add.push(['Timing',6])
+ if(s.charm===1&&new Set(s.bids.map(t=>t.i)).size>=3)add.push(['Chorus',4])
+ if(l==='lock'&&s.ids.every(i=>i===w||wins(s,i)))add.push(['All four',8])
+ return {amount:price+add.reduce((v,t)=>v+t[1],0),add}
+}
+function sell(s){
+ const w=topBid(s),l=lot(s).id,{amount,add}=value(s)
+ const record={id:l,win:w,price:s.price,amount,add,bids:s.bids,events:[]}
+ s.sold=true
+ s.sales.push(record)
+ if(w<0)return record
+ s.owners[l]=w;s.money[w]-=s.price;s.gold+=amount
+ const effect=(id,delta)=>{s.ids.forEach(i=>s.money[i]+=delta[i]);record.events.push({id,delta})}
+ if(l==='mirror'){
+  const r=s.ids.filter(i=>i!==w).sort((a,b)=>s.money[b]-s.money[a])[0]
+  const d=s.money[r]-s.money[w]
+  effect(l,s.ids.map(i=>i===w?d:i===r?-d:0))
+ }
+ if(l==='rain')effect(l,s.ids.map(()=>4))
+ const {glove:g,egg:e,fish:f}=s.owners
+ if(e>=0)effect('egg',s.ids.map(i=>i===e?4:0))
+ if(f>=0)effect('fish',s.ids.map(i=>i===f?0:2))
+ if(g>=0){
+  const d=s.money.map((m,i)=>i===g?0:-Math.min(m,2))
+  d[g]=-d.reduce((a,b)=>a+b,0);effect('glove',d)
+ }
+ if(s.charm===2)effect('Bread',s.ids.map(i=>i===s.money.indexOf(Math.min(...s.money))?4:0))
+ return record
+}
+function advance(s){s.sold=false;s.idx++;s.price=0;s.bids=[]}
+function reorder(s,j){
+ if(s.sold||s.bids.length||!s.swaps||j<=s.idx||j>=s.list.length||s.list[j].id==='lock')return false
+ const [l]=s.list.splice(j,1);s.list.splice(s.idx,0,l);s.swaps--;return true
+}
+
+function deed(s){
+ const x=s.ids.map(i=>wins(s,i)),t=s.sales
+ return [Math.min(...x)>=1,t.filter(r=>r.bids.length>0&&r.bids.length<=2).length>=4,Math.max(...x)>=4,s.owners.crown===s.owners.skull&&s.owners.skull>=0,t.filter(r=>r.add.some(a=>a[0]==='Exact')).length>=5,s.owners.glove>=0&&s.owners.lock===s.owners.glove][s.n]
+}
+const encore=[
+ [50,'Give each goblin at least one relic.'],
+ [80,'Collect the Rush bonus four times.'],
+ [110,'Sell four relics to the same buyer.'],
+ [110,'Sell the Crown and Skull to the same buyer.'],
+ [185,'Hit five exact prices.'],
+ [155,'Sell the Lantern to the Glove owner.']
+]
+function gotEncore(st){
+ return st.sold&&st.sales.length===st.list.length&&!st.seed&&cleared(st)&&st.gold>=encore[st.n][0]&&deed(st)
+}
+function challenge(n){
+ const [goal,objective]=encore[n]
+ return (badges[n]?'★ Earned':'Encore')+' · '+goal+'+ coins · '+objective
+}
+
+const art=[
+'<g transform="rotate(-20 58 55)" fill="#c880fe"><path d="M32 91Q11 74 9 52Q14 39 28 56L27 19Q35 9 42 21L45 42V11Q55 1 61 12L62 40L65 15Q76 6 81 21L79 48L86 30Q95 24 98 34L93 72L77 94Z"/><path fill="#9255d2" d="M32 85Q54 57 92 53L91 72L76 91Z"/><path fill="#ffbf50" d="M25 84H86V106H25Z"/><path fill="#8afad0" d="M55 78L70 95L55 110L40 95Z"/></g>',
+'<path fill="#d88537" d="M15 97V49L57 15L101 49V97Z"/><path fill="#ffe583" d="M9 97H108V110H9ZM8 51L58 7L111 51Z"/><circle fill="#ffdf59" cx="58" cy="72" r="24"/><path fill="#ffac37" d="M58 55L68 72L58 88L48 72Z"/>',
+'<path fill="#ffd061" d="M20 92L6 29L37 54L60 11L82 54L112 29L98 92Z"/><path fill="#f09a4d" d="M19 84H99V99H19Z"/><path fill="#ec5864" d="M60 50L72 67L60 84L48 67Z"/>',
+'<path fill="#fff5bf" d="M19 21Q60 9 97 30Q105 84 21 110Q48 74 19 21Z"/><path fill="#cf9a72" d="M15 36L19 16L102 25L98 47Z"/><path stroke="#e3ba78" d="M84 58L64 76"/>'
+]
+const designs={
+ glove:art[0],mint:art[1],crown:art[2],tooth:art[3],
+ rain:'<path fill="#68dbc4" d="M41 12H79V37C124 60 108 111 60 111S-4 60 41 37Z"/><path fill="#4257a5" d="M22 60Q49 73 98 58Q106 100 60 104T22 60"/><path fill="#d9965e" d="M35 5H85V25H35Z"/><path fill="#ffe75f" d="M67 34L34 74H53L49 97L83 57H64Z"/>',
+ bell:'<circle cx="60" cy="94" r="16" fill="#fd824d"/><circle cx="60" cy="19" r="12" fill="#fdd777"/><path fill="#ffbc41" d="M39 22Q27 26 24 64L10 89Q55 107 109 89L96 64Q93 20 76 22Z"/><path d="M18 78Q65 92 103 78" stroke="#a45334"/><path d="M41 37L34 62" stroke="#ffeb95" stroke-width="9"/>',
+ sun:'<path fill="#fda04c" d="M60 3L76 26L101 15L95 43L117 60L94 75L102 101L74 94L60 117L44 94L16 104L25 75L2 60L26 44L16 16L44 26Z"/><circle cx="60" cy="60" r="35" fill="#ffe59b"/><path fill="none" d="M60 36V62L80 72"/>',
+ boots:'<path d="M55 12H96L90 85Q85 107 30 101Q0 90 15 64L34 72L58 58Z" fill="#cc7ae4"/><path d="M46 10H102V35H46ZM17 82Q55 97 95 73V96Q40 119 17 98Z" fill="#ffbd62"/><path fill="#80dbcf" d="M40 63L59 48L74 64L56 80Z"/>',
+ egg:'<path fill="#ff7163" d="M60 7C39 7 11 61 20 87C32 122 88 122 100 87C109 61 81 7 60 7Z"/><path fill="#ffd062" d="M20 65L38 75L56 47L72 71L99 51L100 81L76 98L51 79L35 97L18 84Z"/><path stroke="#ffe7ac" stroke-width="10" d="M57 25L44 41"/>',
+ fish:'<path fill="#ff9661" d="M78 43L106 21L101 55L115 82L79 75Q44 108 6 56Q45 9 78 43Z"/><path fill="#ffdf5b" d="M45 28Q72 1 79 40L47 33ZM44 83L74 73L69 107Z"/><circle fill="#fffbd0" cx="35" cy="52" r="12"/><circle cx="35" cy="52" r="4"/><path stroke="#fff3cd" fill="none" d="M59 43Q76 55 58 64"/>',
+ gem:'<path fill="#fb466b" d="M7 43L30 16H90L113 43L60 109Z"/><path fill="#ff92a7" d="M8 43L30 16H90L112 43Z"/><path fill="#ac2358" d="M60 109L33 43L49 16H69L87 43Z"/><path fill="#ffc3bc" d="M33 43L49 16H69L87 43Z"/>',
+ key:'<path fill="#ffca57" d="M21 12L46 11L63 32L57 51L111 82L99 108L83 100L86 89L72 98L63 87L66 79L40 64L18 64L6 38Z"/><circle cx="34" cy="36" r="12" fill="#65eaca"/>',
+ mirror:'<g transform="rotate(22 60 60)"><path fill="#ffbe4d" d="M50 64H70L76 107L60 115L44 107Z"/><ellipse cx="60" cy="45" rx="42" ry="41" fill="#ffcf6a"/><ellipse cx="60" cy="45" rx="32" ry="31" fill="#8ce7ff"/><path d="M41 50L64 24M54 61L74 38" stroke="#fff9ce" stroke-width="7"/></g>',
+ skull:'<path d="M24 75C-7 54 14 8 60 9C110 11 122 58 96 75L83 78V102H37V78Z" fill="#ffcf66"/><g fill="#4c2039"><circle cx="40" cy="53" r="13"/><circle cx="80" cy="53" r="13"/><path d="M60 67L54 79H66ZM50 96V103M69 93V103"/></g>',
+ moon:'<path d="M78 13Q11 8 13 64T108 84Q49 92 78 13Z" fill="#ffe28c"/><path fill="#eaa2ff" d="M92 20L101 37L117 40L102 50L105 67L91 57L76 66L81 50L69 38L86 36Z"/>',
+ lock:'<circle cx="60" cy="22" r="17" fill="none" stroke="#fcc164" stroke-width="9"/><path d="M20 31H100L91 96H29Z" fill="#329a95"/><path fill="#aaffc2" d="M59 87Q33 78 50 55L57 64L69 39Q93 82 59 87Z"/><path d="M15 24H105V40H15ZM20 93H100V109H20Z" fill="#fcbb57"/>'
+}
+function picture(id,cls=''){
+ return '<svg aria-hidden="true" class="'+cls+'" viewBox="0 0 120 120" stroke="#271632" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+designs[id]+'<path d="M18 12V27M11 19H25M95 85V96M89 90H101" fill="none" stroke="#fff7c0" stroke-width="4"/></svg>'
+}
+const skins=['#a9de76','#83ddc1','#c9a8ee','#ffc078']
+function goblin(i){
+ const skin=skins[i],coat=['#cb4d50','#308992','#84418b','#517551'][i]
+ const hat=[
+ '<path fill="#da4443" d="M50 56Q37 14 105 16Q147 14 156 51L87 46Z"/><path fill="#ffae55" d="M43 61Q36 42 65 41L143 38Q161 37 157 56Z"/><path d="M81 31Q86 24 110 24" stroke="#f8795d"/><path d="M60 33L36 17Q42 9 65 30" fill="#f9ca5e"/>',
+ '<path fill="#257877" d="M50 58Q43 7 90 19L116 29L156 7L149 57Z"/><path d="M57 47Q117 19 150 43L149 57Z" fill="#60c8c3"/><path fill="#ffe06a" d="M107 47L120 32L133 47L120 61Z"/><path d="M72 28L91 26" stroke="#5ed6c5"/>',
+ '<path fill="#462247" d="M62 46L54 4H145L137 46Z"/><path d="M74 10H85L88 39H77Z" fill="#764467" stroke="none"/><path fill="#f9c56d" d="M57 27H141V44H57Z"/><path fill="#62334b" d="M42 42H156Q172 53 151 56H43Q25 47 42 42Z"/>',
+ '<path fill="#94412c" d="M28 44Q21 29 64 26Q91 4 124 16L162 28Q180 54 138 55L58 59Q18 63 28 44Z"/><path fill="#a6c574" d="M90 31Q50 10 74 1L92 22Q106 -1 128 11L99 35Z"/><path stroke="#ffb354" d="M39 46L66 42M111 41L147 39"/>'
+ ][i]
+ return `<svg aria-hidden="true" class="gob" viewBox="0 0 200 180">
+ <g stroke="#24142c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="${coat}" d="M25 183Q23 132 91 123Q159 125 178 183Z"/>
+ <path fill="#ffe0a2" d="M59 130L99 174L137 131Z"/>
+ <path fill="#a13a44" d="M99 148L72 139L71 161L99 153L126 165V139Z"/>
+ <circle fill="#ffc45b" cx="98" cy="151" r="7"/>
+ <g fill="${skin}"><path d="M55 64L7 51Q10 98 50 99M144 64L193 51Q186 96 151 101"/>
+ <path d="M21 65L45 73V90ZM177 65L152 76V91Z" stroke="none" fill="#b259505c"/>
+ <path d="M44 62Q47 31 98 31Q152 31 155 66L157 105Q152 142 98 144Q44 142 41 102Z"/></g>
+ <path d="M44 65Q62 70 135 61Q151 98 131 122Q116 138 74 136L98 142L135 136L153 116L153 58Z" stroke="none" fill="#4a243433"/>
+ ${hat}
+ <g class="eyes"><g fill="#fff5cf"><ellipse cx="76" cy="83" rx="18" ry="20"/><ellipse cx="122" cy="83" rx="18" ry="20"/></g>
+ <g class="pupils"><g fill="#2a1831"><ellipse cx="80" cy="81" rx="6" ry="9"/><ellipse cx="126" cy="81" rx="6" ry="9"/></g>
+ <path d="M77 77h1M123 77h1" stroke="white" stroke-width="4"/></g></g>
+ <path class="brow" d="M57 65L75 61M126 61L142 65"/>
+ <path d="M53 105L60 104M136 103L144 101" stroke="#bb524583" stroke-width="7"/>
+ <path fill="${skin}" d="M95 90L83 103Q98 110 110 99"/>
+ <g class="grin"><path fill="#351529" d="M64 110Q94 123 136 106Q105 150 64 110Z"/>
+ <path stroke-width="3" fill="#fff2cc" d="M73 114L78 127L86 116M118 113L124 124L130 110"/></g>
+ <path class="frown" fill="none" d="M77 125Q98 108 118 124"/>
+ ${i===2?'<circle cx="123" cy="82" r="22" fill="none" stroke="#eaae56" stroke-width="4"/><path stroke="#eaae56" stroke-width="3" fill="none" d="M144 83Q173 115 139 159"/>':i===1?'<circle fill="#ffd767" cx="31" cy="97" r="7"/>':i===3?'<path d="M64 117Q85 97 99 112Q119 99 139 117L119 122L100 116L80 122Z" fill="#673036"/>':''}
+ </g></svg>`
+}
+
+const $=id=>document.getElementById(id)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const audioIcon=()=>'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 12H9L16 6V26L9 20H4Z"/><path d="'+(muted?'M21 12L28 20M28 12L21 20':'M21 11Q26 16 21 21M25 6Q34 16 25 26')+'"/></svg>'
+let audioCtx,out,noiseData,muted=false
+function wake(){
+ if(muted)return
+ try{
+  if(!audioCtx){
+   const a=audioCtx=new (window.AudioContext||window.webkitAudioContext)()
+   out=a.createGain();out.gain.value=.48
+   const limiter=a.createDynamicsCompressor()
+   out.connect(limiter);limiter.connect(a.destination)
+   noiseData=a.createBuffer(1,a.sampleRate*.28,a.sampleRate)
+   const data=noiseData.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
+ }catch{}
+}
+function tone(f,to,dur,vol,delay=0,type='sine'){
+ if(!audioCtx||!out||muted)return
+ const a=audioCtx,t=a.currentTime+delay,g=a.createGain(),o=a.createOscillator()
+ o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur)
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur)
+ o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.01)
+}
+function crack(freq,dur,vol,delay=0){
+ if(!audioCtx||!out||muted)return
+ const a=audioCtx,t=a.currentTime+delay,g=a.createGain(),o=a.createBufferSource(),filter=a.createBiquadFilter()
+ filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=1.1
+ o.buffer=noiseData;o.connect(filter);filter.connect(g);g.connect(out)
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur)
+ o.start(t);o.stop(t+dur)
+}
+function clink(t,f=1650){
+ tone(f,f*.98,.17,.11,t);tone(f*1.41,f*1.39,.11,.035,t+.004)
+ crack(3700,.037,.07,t)
+}
+function clickSound(){tone(470,173,.08,.16);crack(810,.055,.12)}
+function shout(i){
+ const f=[420,560,238,310][i]+s.bids.length*19
+ tone(f*.86,f*1.45,.13,.18,.008,'triangle');tone(f*1.23,f,.095,.09,.075)
+ crack(900,.038,.13);clink(.09,1220+s.bids.length*165)
+}
+function bang(amount){
+ const when=reduced?.002:.107
+ crack(1010,.115,.95,when);crack(3710,.039,.56,when)
+ tone(160,49,.29,.76,when);tone(490,281,.135,.42,when,'triangle')
+ tone(750,592,.093,.2,when)
+ crack(1320,.086,.3,when+.074);tone(270,112,.21,.24,when+.074)
+ for(let i=0;i<Math.min(9,Math.ceil(amount/2));i++)clink(when+.13+i*.043,1150+Math.random()*930)
+}
+function scale(){
+ const f=$('frame')
+ f.classList.toggle('tall',innerWidth<innerHeight*1.05)
+ f.style.setProperty('--scale',Math.min(innerWidth/(f.offsetWidth+4),innerHeight/(f.offsetHeight+4)))
+}
+window.addEventListener('resize',scale);scale()
+function move(el,frames,duration,delay=0,easing='cubic-bezier(.18,.7,.24,1)'){
+ if(!reduced&&el?.animate)return el.animate(frames,{duration,delay,easing})
+}
+function pop(el){move(el,[{transform:'scale(.8)'},{transform:'scale(1.15)',offset:.32},{transform:'scale(1)'}],250)}
+function point(el){
+ const r=el.getBoundingClientRect(),f=$('frame').getBoundingClientRect()
+ return [(r.left+r.width/2-f.left)*$('frame').offsetWidth/f.width,(r.top+r.height/2-f.top)*$('frame').offsetHeight/f.height]
+}
+function fly(a,b,delay=0,label='',burst=false){
+ if(reduced)return
+ const el=document.createElement('span')
+ el.className='particle '+(label?'float':'coin')
+ el.textContent=label
+ $('fx').append(el)
+ const tr=(x,y,r)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+r+'deg)'
+ const start=tr(...a,0)
+ el.style.transform=start;el.style.opacity=0
+ const handle=move(el,[{transform:start,opacity:0},{offset:.12,opacity:1},{offset:.48,transform:tr((a[0]+b[0])/2,(a[1]+b[1])/2-(label?8:burst?38:65),label?0:160),opacity:1},{transform:tr(...b,label?0:350),opacity:0}],label?980:burst?420:590,delay)
+ if(handle)handle.onfinish=()=>el.remove();else el.remove()
+}
+function float(i,text,delay=0){
+ const [x,y]=point(wallet(i));fly([x,y-40],[x,y-128],delay,text)
+}
+function bidFx(i){
+ shout(i);pop($('value'))
+ move(guests[i].querySelector('.gob'),[{transform:'translateY(0)'},{transform:'translateY(-19px) rotate(5deg)',offset:.22},{transform:'none'}],345)
+ for(let k=0;k<3;k++)fly(point(guests[i].querySelector('.paddle')),point($('value')),k*42)
+}
+function slam(t){
+ const w=t.win
+ if(w<0){clickSound();return}
+ bang(t.amount)
+ const a=point(wallet(w)),q=point($('score')),[gx,gy]=point($('hammer'))
+ move($('mallet'),[{transform:'rotate(45deg)'},{transform:'rotate(54deg)',offset:.16},{transform:'translateY(7px) rotate(0deg)',offset:.315},{transform:'rotate(22deg)',offset:.55},{transform:'rotate(3deg)',offset:.7},{transform:'rotate(33deg)'}],340,0,'linear')
+ move(document.querySelector('main'),[{transform:'translateY(0)'},{transform:'translateY(7px) rotate(.22deg)'},{transform:'translateY(-4px)'},{transform:'none'}],205,110)
+ move($('stamp'),[{transform:'scale(3) rotate(-25deg)',opacity:0},{transform:'scale(.82) rotate(-13deg)',opacity:1,offset:.46},{transform:'scale(1) rotate(-13deg)'}],245)
+ move($('lot'),[{background:'#ffcd73'},{background:'#40213b'}],360,110)
+ move(guests[w].querySelector('.gob'),[{transform:'scaleY(.88)'},{transform:'translateY(-18px) scaleY(1.06)',offset:.45},{transform:'none'}],390,100)
+ for(let k=0;k<10;k++)fly([gx-94,gy+30],[gx-94+Math.random()*234-107,gy-50-Math.random()*68],100,'',true)
+ for(let k=0;k<Math.min(12,t.amount);k++)fly([a[0]+Math.random()*76-38,a[1]],q,135+k*23)
+ float(w,'−'+t.price,120)
+ t.events.forEach(({id,delta},k)=>{
+  const dt=k*180+420
+  delta.forEach((n,i)=>{
+   if(!n)return
+   if(id==='glove'&&n<0)for(let m=0;m< -n;m++)fly(point(wallet(i)),point(wallet(s.owners.glove)),dt+m*82)
+   float(i,(n>0?'+':'−')+Math.abs(n),dt+104)
+  })
+  clink(dt/1000+.08,960+k*145)
+ })
+ move($('quota'),[{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],380,370)
+}
+let toastTimer
+function toast(msg){
+ clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').hidden=false
+ toastTimer=setTimeout(()=>$('toast').hidden=true,1950)
+}
+
+const saveKey='copper.ggg.house.2'
+const tools=['','Whisper','Bribe']
+const perks=['','Chorus','Bread']
+const toolText=['','Replace one raise with +1, even on a folded paddle.','Give a bidder 5 coins before they raise. Their lot limit still applies.']
+const perkText=['','Earn 4 extra per sale if at least three different bidders call.','After every sale, give 4 coins to the poorest goblin. Ties go left.']
+const houseColors=['#884154','#6f4847','#335960','#4e477b','#8b2d4c','#36675d']
+const hues=[0,30,160,281,338,125]
+const spec=(n=0,tool=0,charm=0,seed=0,practice=false)=>({n,tool,charm,seed,practice,log:[],marks:[]})
+let game=spec(),s,bench=null,record=[0,0,0,0,0,0],badges=Array(6).fill(false),saved=true
+let panel='',alt=false,hover=-1,pointing='',lock=0,previousFocus=null
+const guests=[]
+const wallet=i=>guests[i].querySelector('.money')
+function step(st,code){
+ const i=Number(code[1])
+ if(/^([bp])[0-3]$/.test(code)&&legal(st,i,code[0]==='p'))bid(st,i,code[0]==='p')
+ else if(code==='s'&&!st.sold&&(st.bids.length||!choices(st).length))sell(st)
+ else if(code==='a'&&st.sold&&st.idx<st.list.length-1)advance(st)
+ else if(/^o[1-6]$/.test(code)&&reorder(st,i))return
+ else throw Error('Invalid action')
+}
+function state(g){
+ const st=setup(g.n,g.tool,g.charm,g.seed)
+ for(const c of g.log)step(st,c)
+ return st
+}
+function apply(code){
+ $('toast').hidden=true
+ step(s,code);game.log.push(code)
+ alt=false;hover=-1;pointing=''
+ if(gotEncore(s))badges[s.n]=true
+ if(s.sold&&!game.seed&&s.sales.length===s.list.length&&(s.n!==5||s.owners.lock>=0))record[s.n]=Math.max(record[s.n],s.gold)
+ draw();save()
+}
+function validate(g){
+ const int=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max
+ if(!g||!int(g.n,5)||!int(g.tool,2)||!int(g.charm,2)||!int(g.seed,999999)||!Array.isArray(g.log)||g.log.length>100||g.log.some(v=>typeof v!=='string')||!Array.isArray(g.marks)||g.marks.length>6||!g.marks.every(v=>int(v,999)))throw Error('Bad ticket')
+ state(g)
+ return g
+}
+function pack(){return btoa(JSON.stringify({game,bench,record,badges,muted}))}
+function restore(text){
+ const b=JSON.parse(atob(text.trim()))
+ const active=validate(b.game),held=b.bench?validate(b.bench):null
+ if(!Array.isArray(b.record)||b.record.length!==6||!b.record.every(v=>Number.isInteger(v)&&v>=0&&v<1000))throw Error('Bad record')
+ game=active;bench=held;record=b.record;muted=!!b.muted
+ badges=Array.from({length:6},(_,i)=>b.badges?.[i]===true)
+}
+function save(){
+ try{localStorage.setItem(saveKey,pack());saved=true}
+ catch{saved=false}
+}
+function sync(){
+ s=state(game);alt=false;hover=-1;pointing='';lock=0
+ $('fx').replaceChildren();$('toast').hidden=true
+ draw();save()
+}
+function begin(g){
+ game=g;dismiss();sync();pop($('art'))
+}
+function startAt(index){
+ if(!index)return 0
+ let count=0
+ for(let j=0;j<game.log.length;j++)if(game.log[j]==='a'&&++count===index)return j+1
+ return game.log.length
+}
+function rewind(index,keepOrder=false){
+ let k=startAt(index)
+ if(keepOrder)while(game.log[k]?.startsWith('o'))k++
+ game.log.length=k
+ dismiss();sync();clickSound()
+}
+function undo(){
+ if(!game.log.length)return
+ game.log.pop();sync();clickSound()
+}
+function makeRoom(){
+ $('dust').innerHTML=Array.from({length:32},(_,i)=>'<i style="left:'+(i*43%96+2)+'%;top:'+(11+i*29%53)+'%;animation-delay:-'+(i%9)+'s"></i>').join('')
+ for(let i=0;i<4;i++){
+  const b=document.createElement('button')
+  b.className='guest';b.type='button';b.style.setProperty('--skin',skins[i])
+  b.innerHTML=goblin(i)+'<span class="stick"></span><span class="paddle"></span><span class="card"><span class="who">'+names[i]+'</span><span class="money"></span><span class="limit"></span></span><span class="trinkets"></span>'
+  b.onclick=()=>tryBid(i)
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')inspect(i)}
+  b.onpointerleave=()=>{if(hover===i)inspect(-1)}
+  b.onfocus=()=>{if(b.matches(':focus-visible'))inspect(i)}
+  b.onblur=()=>{if(hover===i)inspect(-1)}
+  guests.push(b);$('booth').append(b)
+ }
+}
+const short=id=>relics[id][2]
+function owners(i){return Object.keys(s.owners).filter(id=>s.owners[id]===i)}
+function say(heading,body){
+ $('hint').innerHTML='<small>'+heading+'</small>'+body
+}
+function tilt(i){
+ const st=clone(s);bid(st,i,alt)
+ return st
+}
+function inspect(i){
+ if(panel||!s)return
+ hover=i;pointing='';hint()
+}
+function bidMessage(t){
+ const detailed=t.add.map(([w,v])=>'+'+v+' '+w)
+ return (detailed.length?detailed.join(' · ')+'  •  ':'')+'Collect '+t.amount
+}
+function salesInfo(t){
+ if(t.win<0)return 'Passed. No coins changed hands.'
+ const text=t.events.map(e=>{
+  if(e.id==='glove')return names[s.owners.glove]+' stole '+e.delta[s.owners.glove]
+  if(e.id==='rain')return 'All +4'
+  if(e.id==='mirror')return 'Purses swapped'
+  if(e.id==='fish')return 'Rivals +2'
+  return names[e.delta.indexOf(4)]+' +4'
+ })
+ return text.join('  •  ')||relics[t.id][1]
+}
+function zeroLantern(){return s.sold&&lot(s).id==='lock'&&topBid(s)<0}
+function canMove(){
+ return !!s.swaps&&!s.sold&&!s.bids.length&&s.list.slice(s.idx+1).some(t=>t.id!=='lock')
+}
+function forecast(st){
+ const i=topBid(st)
+ if(st.n!==5||i<0||st.sold||lot(st).id==='lock')return ''
+ const retire=wins(st,i)===1
+ if(st.idx===st.list.length-2){
+  const last=clone(st);sell(last);advance(last)
+  if(!choices(last).length){
+   const needs=choices(last,true).length?'Lantern needs '+tools[s.tool]:'No buyer for the Lantern'
+   return (retire?names[i]+' retires. ':'')+needs+'!'
+  }
+ }
+ return retire?names[i]+' will retire after this sale.':''
+}
+function tipRule(){
+ if(s.seed||s.n>0||s.idx>1)return
+ const w=topBid(s)
+ if(!s.idx){
+  if(w<0)return
+  if(s.sold){
+   $('rule').innerHTML='<b>'+names[w]+' keeps the Glove.</b> The next relic pays when its owner is outbid.'
+   return
+  }
+  const st=clone(s);sell(st)
+  $('rule').innerHTML='Sell now and <b>'+names[w]+' keeps '+st.money[w]+' coins</b> after stealing. The Mint goes next.'
+ }else if(!s.sold){
+  $('rule').innerHTML='<b>'+names[s.owners.glove]+' steals after every sale.</b> The Mint pays during the bidding.'
+ }else if(w===s.owners.glove){
+  $('rule').innerHTML='<b>'+names[w]+' has both!</b> Watch that purse when a rival takes the lead.'
+ }
+}
+function hint(){
+ tipRule()
+ for(const g of guests)g.classList.remove('hot','folds')
+ const w=topBid(s),available=choices(s,alt),v=value(s),left=calls(s)-s.bids.length
+ if(pointing==='hammer'&&w>=0&&!s.sold){
+  const copy=clone(s),t=sell(copy)
+  const warning=forecast(s)
+  const purse='After sale  '+s.ids.map(i=>'<b>'+names[i]+'</b> '+copy.money[i]).join('   ·   ')
+  say(warning||bidMessage(t)+'  •  '+names[w]+' pays '+s.price,purse)
+ }else if(pointing.startsWith('ticket')){
+  const j=+pointing.slice(6),l=s.list[j],a=s.sales[j]
+  say(relics[l.id][0]+'  ·  '+(a?'Rewind here':canMove()&&j>s.idx&&l.id!=='lock'?'Open ledger to reorder':'Open ledger'),a?(a.win<0?'Passed':names[a.win]+' paid '+a.price+'  •  Collected '+a.amount):relics[l.id][1])
+ }else if(pointing==='power'){
+  say(tools[s.tool]+'  ·  '+s.charges+' left',toolText[s.tool])
+ }else if(s.sold){
+  const t=s.sales.at(-1)
+  const first=s.n===0&&s.idx===0&&!s.seed&&s.price===10&&s.bids.length===1
+  const title=t.win<0?'No buyer':names[t.win]+' paid '+t.price+'   •   '+bidMessage(t)
+  if(zeroLantern())say('The Lantern went unsold','Rewind a sale in the <b>ledger</b>. Keep one bidder solvent.')
+  else if(first)say('Duke paid 10   •   Glove stole 4','Both rivals folded. Retry and let <b>Pip and Fig</b> bid first.')
+  else say(title,salesInfo(t))
+ }else if(hover>=0&&available.includes(hover)){
+  guests[hover].classList.add('hot')
+  const b=tilt(hover),fold=[]
+  s.ids.forEach(i=>{
+   if(i!==hover&&left>1&&i!==w&&legal(s,i,alt)&&!legal(b,i)){
+    guests[i].classList.add('folds');fold.push(names[i])
+   }
+  })
+  const message=forecast(b)||(fold.length?fold.join(' & ')+' will fold.':!choices(b).length?'Last regular bid.':choices(b).map(i=>names[i]).join(' & ')+' can raise.')
+  say(names[hover]+' bids '+b.price+'   •   '+bidMessage(value(b)),message+(w===s.owners.mint&&w>=0?' <b>Mint +3</b>':''))
+ }else if(hover>=0){
+  const i=hover,l=owners(i)
+  say(names[i]+'  •  '+s.money[i]+' coins'+(l.length?'  •  '+l.map(short).join(', '):''),absent(s,i)|| (w===i?'Already leading. Sell now or take another paddle.':left?'Needs '+(s.price+(alt&&s.tool===1?1:raise(s,i)))+' coins to bid. Current limit is '+cap(s,i)+'.':'No calls left. Slam the gavel.'))
+ }else if(alt){
+  say(tools[s.tool]+' active   •   Click a paddle',available.length?toolText[s.tool]:'No valid bidder. Press <b>B</b> to cancel.')
+ }else if(forecast(s)){
+  say(forecast(s),available.length?'Pass the lead or sell for <b>'+v.amount+'</b>.':'Sell for <b>'+v.amount+'</b> or undo the last call.')
+ }else if(!available.length){
+  const possible=choices(s,true).length
+  say(!left?'Final call made':possible?'No regular bids  •  '+tools[s.tool]+' available':'No more bids',w<0?'Pass this lot'+(possible?' or use your power.':'.'):s.n===0&&!s.seed&&!s.idx&&s.bids.length===1?'Both rivals folded! <b>Sell for 10</b> or retry.':'Slam the gavel for <b>'+v.amount+'</b>'+(possible?' or use your power.':'.'))
+ }else if(!s.n&&!s.idx&&!s.seed&&!s.bids.length){
+  say('Earn 46 coins in four sales','Click a <b>gold paddle</b> to raise the bid.')
+ }else if(w<0){
+  say('Opening bid  •  '+(s.gold<target()?target()-s.gold+' to quota':!cleared(s)?'Sell the Lantern':s.gold<star()?star()-s.gold+' to crown':'Crown earned'),canMove()?'Open the <b>ledger</b> to bring a future lot forward.':'Watch each buyer’s limit. Plan ahead in the <b>ledger</b>.')
+ }else{
+  say(bidMessage(v)+' now  •  '+names[w]+' leads',available.length===1?'Only <b>'+names[available[0]]+'</b> can raise. You can sell now.':'Raise again or sell now with <b>Space</b>.')
+ }
+}
+function target(){return drawDeal(s.n,s.seed)[1]}
+function star(){return drawDeal(s.n,s.seed)[2]}
+function updateSound(){
+ $('mute').innerHTML=audioIcon();$('mute').setAttribute('aria-label',muted?'Turn sound on':'Mute sound')
+ if(out)out.gain.value=muted?0:.48
+}
+function draw(){
+ const w=topBid(s),l=lot(s),def=nights[s.n],z=s.sold,total=s.list.length,final=s.idx===total-1,earned=s.gold>=target(),left=calls(s)-s.bids.length
+ $('stage').style.setProperty('--accent',houseColors[s.n]);$('stage').style.setProperty('--hue',hues[s.n]+'deg')
+ $('chapter').innerHTML='<small>'+(game.practice?'Practice · ':s.seed?'Remix · ':'')+'Night '+(s.n+1)+' / 6</small>'+def[0]
+ $('goalName').textContent=earned&&!cleared(s)?'Sell Lantern':s.gold>=star()?'Crown earned':earned?'Quota met':'Tonight’s quota'
+ $('fill').style.width=Math.min(100,s.gold/target()*100)+'%'
+ $('fill').style.background=cleared(s)?'var(--mint)':''
+ $('score').innerHTML=s.gold+' <span>/ '+target()+'</span>'
+ $('score').style.color=cleared(s)?'var(--mint)':''
+ $('lotNo').textContent='Lot '+(s.idx+1)+' / '+total+(z?'   •   '+(w>=0?names[w]+' won':'No sale'):'')
+ if($('art').dataset.item!==l.id){$('art').innerHTML=picture(l.id);$('art').dataset.item=l.id}
+ $('name').textContent=relics[l.id][0];$('effect').textContent=relics[l.id][1]
+ $('now').textContent=z?'Collected':w<0?'Opening bid':names[w]+' leads'
+ const bonus=value(s).amount-s.price
+ $('value').innerHTML='<i class="coin"></i>'+(z?s.sales.at(-1).amount:s.price+(bonus?' <em>+'+bonus+'</em>':''))
+ $('pips').innerHTML=Array.from({length:calls(s)},(_,j)=>'<i class="'+(j>=s.bids.length?'live':'')+'"></i>').join('')
+ $('calls').textContent=z?'Sale closed':left===0?'Final call made':left+' call'+(left===1?'':'s')+' left'
+ $('stamp').hidden=!z;$('stamp').textContent=w<0?'PASS':'SOLD!'
+ $('rule').innerHTML=s.n?'<b>'+def[2]+'</b>'+(s.charm?'  ·  '+(s.charm===1?'Three voices +4':'Poorest +4 after sale'):''):s.idx===0?'✦  Five calls. Highest bidder takes the relic.  ✦':'✦  '+(s.owners.glove>=0?names[s.owners.glove]+' steals after every sale. ':def[2])+(s.owners.mint>=0?names[s.owners.mint]+' earns 3 when outbid.':'')+'  ✦'
+ $('booth').className=s.ids.length>3?'four':''
+ guests.forEach((b,i)=>{
+  b.hidden=!s.ids.includes(i)
+  if(b.hidden)return
+  const lead=i===w,ok=legal(s,i,alt),max=cap(s,i),inc=alt&&s.tool===1?1:raise(s,i)
+  b.className='guest '+(lead?'lead'+(z?' win':''):ok?'':'out')
+  b.setAttribute('aria-disabled',String(!ok))
+  const tag=lead?(z?'WON':'HIGH'):z?'OUT':absent(s,i)||(!left?'CLOSED':'FOLD')
+  b.querySelector('.paddle').innerHTML=ok?'+'+inc+'<kbd>'+(i+1)+'</kbd>':tag
+  wallet(i).innerHTML='<i class="coin"></i>'+s.money[i]
+  const income=z?s.sales.at(-1).events.reduce((v,e)=>v+e.delta[i],0):0
+  const title=z?(lead?'Paid '+s.price+' coins':s.n===5&&wins(s,i)>=2?'Retired':s.n===5?(2-wins(s,i)===1?'One win left':'Two wins left'):'In purse'):absent(s,i)||(!ok&&!lead&&left?'Needs '+(s.price+inc)+' · Max '+max:'Bids up to '+(alt&&s.tool===2?Math.min(s.money[i]+5,l.limit?.[i]??999):max))
+  b.querySelector('.limit').textContent=z&&income?(lead?'Paid '+s.price+' · ':'')+'Magic '+(income>0?'+':'−')+Math.abs(income):title
+  b.setAttribute('aria-label',names[i]+', '+s.money[i]+' coins, '+title+', '+(ok?'raise '+inc:tag))
+  const old=owners(i)
+  const badgesNow={glove:'Glove',mint:'Mint',crown:'Crown',egg:'Egg',boots:'Boots',fish:'Koi'}
+  const tags=old.filter(id=>id in badgesNow).map(id=>badgesNow[id])
+  const danger=s.n===5&&wins(s,i)===1&&!z&&l.id!=='lock'
+  const both=old.includes('mint')&&old.includes('glove')
+  b.classList.toggle('danger',danger&&lead)
+  b.querySelector('.trinkets').innerHTML=(danger?'<span class="dangerFlag">1 win left</span>':'')+
+   tags.slice(-(danger?2:3)).map(id=>'<span class="'+(both?'pair':'')+'">'+id+'</span>').join('')
+  if(danger){
+   b.querySelector('.limit').innerHTML=lead?'<b>Retires if sold</b>':title
+  }
+  b.title=old.map(id=>relics[id].slice(0,2).join(' — ')).join('\n')
+ })
+ $('undo').disabled=!game.log.length
+ $('retry').disabled=!z&&!s.bids.length
+ $('power').hidden=!s.tool
+ $('power').disabled=!s.charges||z||!left
+ $('power').classList.toggle('armed',alt)
+ $('power').innerHTML=(alt?'Cancel':tools[s.tool])+' <kbd>B</kbd><small>'+s.charges+' left · '+(s.tool===1?'raise 1':'gift 5')+'</small>'
+ $('hammer').disabled=!z&&w<0&&!!choices(s).length
+ $('action').textContent=z?(final?'Results':'Next lot →'):w<0&& !$('hammer').disabled?'Pass':w<0?'SOLD!':'Sell · '+value(s).amount
+ const movable=canMove()
+ $('ledger').classList.toggle('ready',movable)
+ $('ledger').innerHTML=(movable?'Reorder':'Ledger')+' <kbd>L</kbd><small>'+(movable?'Ledger · '+s.swaps+' left':'Plan & rewind')+'</small>'
+ $('line').innerHTML=s.list.map((item,j)=>{
+  const t=s.sales[j]
+  return '<button class="ticket '+(s.idx===j?'current':t?'past':movable&&item.id!=='lock'?'canMove':'')+'" aria-label="'+relics[item.id][0]+', view ledger" data-j="'+j+'">'+picture(item.id)+'<span>'+(t?'✓ '+t.amount:short(item.id))+'</span></button>'
+ }).join('')
+ updateSound();hint()
+}
+function tryBid(i){
+ if(panel||s.sold||!s.ids.includes(i))return
+ if(!legal(s,i,alt)){inspect(i);return}
+ wake()
+ const prior=choices(s),prev=topBid(s),use=alt
+ apply((use?'p':'b')+i)
+ bidFx(i)
+ if(!s.seed&&s.n===0&&s.idx===0&&s.bids.length===2)pop($('hammer'))
+ if(prev>=0&&prev===s.owners.mint)float(prev,'+3 Mint')
+ if(use&&s.tool===2)float(i,'+5')
+ prior.forEach(j=>{
+  if(j!==i&&!legal(s,j)&&s.bids.length<calls(s))move(guests[j].querySelector('.paddle'),[{transform:'translateY(-74px) rotate(13deg)'},{transform:'none'}],310)
+ })
+}
+function hammer(){
+ if(panel||performance.now()<lock||$('hammer').disabled)return
+ wake()
+ if(s.sold){
+  if(s.idx===s.list.length-1){summary();return}
+  apply('a');$('fx').replaceChildren();pop($('art'));clickSound()
+ }else{
+  apply('s');slam(s.sales.at(-1))
+  if(!s.seed&&s.n===0&&s.idx===1&&s.owners.mint===s.owners.glove)pop(guests[s.owners.glove].querySelector('.trinkets'))
+  lock=performance.now()+(reduced?95:390)
+ }
+}
+function power(){
+ if(panel||!s.tool||$('power').disabled)return
+ alt=!alt;hover=-1;pointing='';clickSound();draw()
+}
+
+let commands=[],fallback=null
+const dialog=$('dialog')
+function dismiss(){
+ if(!panel)return
+ $('shade').hidden=true;document.querySelector('main').inert=false
+ panel='';fallback=null;hover=-1;pointing=''
+ if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})
+ previousFocus=null;hint()
+}
+function command(label,fn,css='action',props=''){
+ const id=commands.push(fn)-1
+ return '<button class="'+css+'" data-cmd="'+id+'" '+props+'>'+label+'</button>'
+}
+const button=(text,fn,primary=false)=>command(text,fn,'action'+(primary?' primary':''))
+const actions=(...buttons)=>'<div class="actions">'+buttons.join('')+'</div>'
+function modal(id,subtitle,heading,body,next=null){
+ if(!panel)previousFocus=document.activeElement
+ panel=id;fallback=next;commands=[]
+ dialog.innerHTML=command('×',dismiss,'icon close','aria-label="Close"')+'<small>'+subtitle+'</small><h2 id="heading">'+heading+'</h2>'+body()
+ $('shade').hidden=false;document.querySelector('main').inert=true
+ dialog.scrollTop=0;dialog.focus({preventScroll:true})
+}
+function pick(id,title,desc,fn,active=false){
+ return command(picture(id)+'<span><strong>'+title+'</strong>'+desc+'</span>',fn,'pick'+(active?' picked':''))
+}
+function grid(...parts){return '<div class="grid">'+parts.join('')+'</div>'}
+function about(){
+ modal('about','Auctioneer’s pocket guide','Read the room',()=>`
+ <p><b>Pick a paddle</b> to add its raise. The current leader can’t raise again until outbid. If a goblin can’t afford the next raise, they fold.</p>
+ <p><b>Sell with Space</b> at any time after a bid. Only the winner pays. Bonuses come from the house. A relic belongs to its buyer until the night ends. Every night starts with fresh purses.</p>
+ <p>Hover a paddle to see the next bid. Hover the gavel for the purses after sale. The <b>ledger</b> previews each lot and lets you rewind any sale this night.</p>
+ <p class="muted">1–4 bid · Space sell / advance · Z undo · R retry · L ledger<br>B arm power · M sound · Esc menu / close · Tab and Enter select</p>
+ <p class="muted">From night two you can move two lots forward before bidding. Your power has two uses per night. Earn a crown by exceeding the quota by the amount shown in the ledger.</p>
+ `+actions(button('Menu',menu),button('Back to auction',dismiss,true)))
+}
+function ledger(which=-1){
+ const note=s.n===0?'The opening order is fixed.':!s.swaps?'No moves left.':s.sold?'Advance to reorder.':s.bids.length?'Retry to reorder.':canMove()?'“Bring up” moves a relic to the front.':'No movable lots remain.'
+ modal('ledger','Night '+(s.n+1)+'   ·   '+s.gold+' / '+target()+' coins   ·   Crown at '+star(),canMove()?'Reorder lots':'Auction ledger',()=>{
+  const lines=s.list.map((l,j)=>{
+   const t=s.sales[j],item=relics[l.id],isNow=j===s.idx
+   const steps=s.ids.map(i=>'<span>+'+raise(s,i,l)+(l.limit?' / '+l.limit[i]:'')+'</span>')
+   const prior=t?(t.win>=0?names[t.win]+' paid '+t.price+' · '+t.amount+' total':'No buyer'):''
+   const control=t?button('Rewind',()=>rewind(j)):isNow?button('Current',dismiss):l.id==='lock'?'Final lot':s.swaps&&!s.bids.length&&!s.sold?button('Bring up',()=>{dismiss();apply('o'+j);pop($('art'));toast('Moved '+item[0]+' forward')},true):'Later'
+   return '<div class="entry '+(isNow?'here':j===which?'selected':'')+'">'+picture(l.id)+'<div class="desc"><b>'+item[0]+'</b><br>'+item[1]+'</div><div class="steps">'+(t?prior+'<br><span>'+t.bids.map(v=>(v.alt?'★':'')+(v.i+1)).join(' ')+'</span>':steps.join(''))+'</div>'+control+'</div>'
+  }).join('')
+  return '<p class="fine">'+note+(s.n?' <b>'+s.swaps+' moves left</b>':'')+' · Rewind discards later calls.</p><div class="muted">'+s.ids.map(i=>names[i]).join(' · ')+'  —  +raise / limit, before purse and absences</div><div class="book">'+lines+'</div>'+actions(button('Purses & powers',powers),button('Back to auction',dismiss,true))
+ })
+}
+function powers(){
+ modal('powers','Night '+(s.n+1)+' · '+nights[s.n][0],'Purses & powers',()=>{
+  const rows=s.ids.map(i=>'<div class="entry">'+picture(owners(i).at(-1)||'mint')+'<div class="desc"><b>'+names[i]+' · '+s.money[i]+' coins · '+wins(s,i)+' won '+absent(s,i)+'</b><br>'+ (owners(i).map(id=>short(id)+' — '+relics[id][1]).join('<br>')||'No relics yet.')+'</div></div>').join('')
+  return '<p>'+nights[s.n][2]+'</p>'+(!s.seed&&(game.practice||record[s.n]>=target())?'<p class="muted">'+challenge(s.n)+'</p>':'')+'<div class="book">'+rows+'</div>'+(s.tool?'<p><b>'+tools[s.tool]+' · '+s.charges+' left</b> '+toolText[s.tool]+'</p>':'')+(s.charm?'<p><b>'+perks[s.charm]+'</b> '+perkText[s.charm]+'</p>':'')+'<p class="muted">Sale order: pay, Mirror, Rain, Egg, Koi, Glove, Bread. Absent buyers still own their magic. Ties go to the leftmost seat.</p>'+actions(button('Ledger',ledger),button('Back to auction',dismiss,true))
+ })
+}
+function menu(){
+ modal('menu',(game.practice?'Practice':s.seed?'Remix '+s.seed:'The six seals')+' · Night '+(s.n+1),'Going, Going, Goblin!',()=>`
+ <p>Sell the wizard’s estate to buy back your soul.<br>Meet all six quotas and find a buyer for the Soul Lantern.</p><p class="muted">Original estate · ${record.filter((v,i)=>v>=nights[i][5]).length} / 6 crowns · ${badges.filter(Boolean).length} / 6 encores</p>
+ `+grid(
+ pick('glove','Resume auction',nights[s.n][0]+'  ·  Lot '+(s.idx+1)+' of '+s.list.length,dismiss),
+ pick('sun','Restart night','Restore purses and undo all sales tonight.',()=>confirmRestart(false)),
+ pick('moon',game.practice?'Practice another night':'Practice any night','Choose a night and powers. Your campaign stays saved.',()=>practice()),
+ pick('lock','New campaign','Play the original estate or a remixed catalogue.',()=>confirmRestart(true))
+ )+(game.practice?actions(button('Return to saved campaign',returnCampaign,true)):'')+
+ actions(button('How to play',about),button('Ledger',ledger),button('Save ticket',ticket),button(muted?'Sound on':'Mute',()=>{toggleSound();menu()}))+
+ '<p class="muted">'+(saved?'Saved on this device after every action.':'Browser storage is blocked. Use Save ticket before leaving.')+'</p>')
+}
+function returnCampaign(){const resume=bench||spec();bench=null;begin(resume)}
+function restartNight(){begin({...game,log:[]})}
+function confirmRestart(full){
+ if(!full){
+  modal('restart','Fresh purses','Restart this night?',()=>'<p>Keep your powers and past seals. Tonight’s sales will be erased.</p>'+actions(button('Cancel',menu),button('Restart night',restartNight,true)))
+  return
+ }
+ modal('new','Start from night one','Open a new estate?',()=>{
+  const seed=Math.floor(Math.random()*999999)+1
+  function go(value){bench=null;begin(spec(0,0,0,value))}
+  return '<p>This replaces your active campaign. Best scores stay on this device.</p>'+grid(pick('glove','Original catalogue','The six hand-built auctions, starting with the Glove.',()=>go(0)),pick('mirror','Remix #'+seed,'Mix 12 tested deals per night. Quotas adjust to the room.',()=>go(seed)))+'<p class="muted">Or enter an estate number to play the same remix again.</p><input type="number" id="seed" min="1" max="999999" value="'+seed+'" aria-label="Remix number">'+actions(button('Cancel',menu),button('Start numbered remix',()=>{
+   const k=Number($('seed').value)
+   if(Number.isInteger(k)&&k>0&&k<=999999)go(k);else $('seed').focus()
+  },true))
+ })
+}
+function ticket(){
+ modal('ticket','Local save · no network','Your save ticket',()=>'<p>Copy this text to resume on another device or in a different browser. Paste a ticket here to replace this save.</p><textarea id="code" aria-label="Save ticket" rows="6" spellcheck="false">'+pack()+'</textarea><p class="status" id="loadNote"></p>'+actions(button('Select text',()=>{$('code').select()}),button('Load ticket',()=>{
+  try{restore($('code').value);dismiss();sync();toast('Ticket restored')}
+  catch{$('loadNote').textContent='Ticket not recognized. Check the complete text.'}
+ }),button('Back',menu,true)))
+}
+function practice(n=-1,t=1,c=1){
+ if(n===-1){
+  modal('practice','Rehearsal room  ·  Original catalogue','Choose a night',()=>'<p class="muted">Your campaign stays saved. Try an optional encore in any rehearsal.</p>'+grid(...nights.map((d,j)=>pick(d[6][0][0],(j+1)+'. '+d[0],d[2]+'<br><b>'+d[4]+' quota · '+d[5]+' crown · Best '+record[j]+(record[j]>=d[5]?' ♛':'')+'</b>',()=>practice(j))))+actions(button(game.practice?'Return to campaign':'Resume campaign',game.practice?returnCampaign:dismiss,true)))
+  return
+ }
+ function go(){if(!game.practice)bench=clone(game);begin(spec(n,n?t:0,n>2?c:0,0,true));toast(nights[n][2])}
+ modal('configure','Practice · Night '+(n+1),nights[n][0],()=>'<p>'+nights[n][2]+'</p><p class="status">'+challenge(n)+'</p>'+(n?grid(...[1,2].map(k=>pick(k===1?'boots':'mint',tools[k],toolText[k],()=>practice(n,k,c),t===k))):'')+(n>2?grid(...[1,2].map(k=>pick(k===1?'bell':'fish',perks[k],perkText[k],()=>practice(n,t,k),c===k))):'')+actions(button('Choose another',()=>practice()),button('Start practice',go,true)),go)
+}
+function summary(){
+ const won=cleared(s),crowned=s.gold>=star(),final=s.n===5,proceed=()=>game.practice?practice():final?ending():draft()
+ const actionsNext=game.practice?'Practice another night':final?'Claim your soul':'Next night →'
+ modal('summary',(game.practice?'Practice  ·  ':'')+'Night '+(s.n+1)+'  ·  '+nights[s.n][0],won?(crowned?'Crown earned!':'Seal broken!'):zeroLantern()?'No buyer for the Lantern':'Short by '+(target()-s.gold)+' coins',()=>{
+  const receipts=s.sales.map(t=>'<div>'+short(t.id)+'<b>'+t.amount+'</b>'+(t.win<0?'Pass':names[t.win])+'</div>').join('')
+  const advice=[
+   s.sales[0].amount<12&&s.sales[0].win===2?'Try letting the little paddles trade bids before Duke jumps in.':'A cheaper Glove leaves its buyer richer. Who could earn coins both during and after a sale?',
+   'Try two calls before selling the Ruby to Duke. The gallery pays for speed.',
+   'Sell the Egg to a collector and give them several small wins.',
+   'Use the Mirror to revive a poor buyer. The next winner has to sit out.',
+   'Match the exact limit. A +1 Whisper or a changed sale order can help.',
+   'Leave two different bidders active for the Lantern. The second win sends a goblin home.'
+  ]
+  const hintText=zeroLantern()?'Leave a buyer with one win and enough cash for the Lantern. Rewind in the ledger to change who won.':s.seed?'Look for an early sale that keeps a second bidder in the room.':advice[s.n]
+  const extra=!s.seed&&(won||game.practice)?'<p class="status">'+(gotEncore(s)?'★ Encore met! '+encore[s.n][1]:challenge(s.n))+'</p>':''
+  const tease=won&&!crowned&&s.n===0&&!s.seed&&s.owners.mint!==s.owners.glove?'<p class="muted">One goblin earned during bids. Another earned after sales. Can you change that?</p>':''
+  return '<div class="tally">'+s.gold+' / '+target()+' coins</div><div class="chips">'+receipts+'</div><p>'+(won?(crowned?'You cleared the '+star()+'-coin crown target.':'Crown at '+star()+' coins. Rewind to try for it, or move on.'):hintText)+'</p>'+
+  tease+extra+actions(button('Rewind a sale',ledger,!won),button('Replay night',restartNight),...(won?[button(actionsNext,proceed,true)]:[]))+
+  (game.practice?actions(button('Return to campaign',returnCampaign)):'')+'<p class="muted">Space to '+(won?'continue':'open the ledger')+' · Esc to review the last sale</p>'
+ },won?proceed:ledger)
+ if(won){clink(0,1370);clink(.085,1821);clink(.19,2317)}
+ else tone(225,90,.31,.24)
+}
+function draft(t=game.tool,c=game.charm){
+ const n=s.n+1,def=nights[n]
+ if(n===1&&!t||n===3&&!c){
+  const active=n===1
+  modal('draft','Choose one for all remaining nights',active?'Enchant the gavel':'Hire a house spirit',()=>'<p>'+(active?'Press B before a bid. Two uses each night.':'Your spirit works automatically on every sale.')+'</p>'+grid(...[1,2].map(k=>pick(active?(k===1?'boots':'mint'):(k===1?'bell':'fish'),(active?tools:perks)[k],(active?toolText:perkText)[k],()=>active?draft(k,c):draft(t,k))))+'<p class="muted">Coming up · '+def[0]+' · '+def[2]+'</p>')
+  return
+ }
+ function go(){begin({...spec(n,t,c,game.seed),marks:[...game.marks,s.gold]})}
+ modal('intro','Seal '+(n+1)+' of 6   ·   Quota '+drawDeal(n,game.seed)[1],def[0],()=>picture(def[6][0][0],'sigil')+'<p>'+def[1]+'</p><p><b>'+def[2]+'</b></p><p class="muted">'+(n===1?'New! Move two lots forward per night in the ledger. ':'')+tools[t]+' · '+toolText[t]+(c?'<br>'+perks[c]+' · '+perkText[c]:'')+'</p>'+actions(...(n===1||n===3?[button('Change choice',()=>draft())]:[]),button('Open the doors →',go,true)),go)
+}
+function ending(){
+ const scores=[...game.marks,s.gold],sum=scores.reduce((a,b)=>a+b,0),crowns=scores.filter((v,i)=>v>=drawDeal(i,s.seed)[2]).length
+ modal('ending',s.seed?'Remix #'+s.seed:'All six seals broken','Your soul is yours again.',()=>picture('lock','sigil')+'<p>The wizard counts the coins twice. You slip out before he notices the Glove is still working.</p><div class="chips">'+scores.map((v,i)=>'<div>Night '+(i+1)+'<b>'+v+'</b></div>').join('')+'</div><p><b>'+sum+' coins  ·  '+crowns+' / 6 crowns</b></p><p class="muted">'+tools[s.tool]+' & '+perks[s.charm]+' · Try another pairing or a new catalogue.</p>'+actions(button('Practice any night',()=>practice()),button('Play again',()=>begin(spec(0,0,0,s.seed))),button('New remix',()=>begin(spec(0,0,0,Math.floor(Math.random()*999999)+1)),true)))
+}
+function toggleSound(){
+ muted=!muted;updateSound();save()
+ if(!muted){wake();clink(0)}
+}
+dialog.addEventListener('click',e=>{
+ const el=e.target.closest('button[data-cmd]')
+ if(el){wake();clickSound();commands[+el.dataset.cmd]?.()}
+})
+$('shade').onclick=e=>{if(e.target===$('shade'))dismiss()}
+$('line').onclick=e=>{
+ const item=e.target.closest('.ticket')
+ ledger(item?+item.dataset.j:-1)
+}
+$('line').onpointermove=e=>{
+ const el=e.target.closest('.ticket')
+ if(el&&e.pointerType==='mouse'){hover=-1;pointing='ticket'+el.dataset.j;hint()}
+}
+$('line').onpointerleave=()=>{pointing='';hint()}
+for(const id of ['hammer','power']){
+ $(id).onpointerenter=()=>{hover=-1;pointing=id;hint()}
+ $(id).onpointerleave=()=>{pointing='';hint()}
+}
+$('hammer').onclick=hammer
+$('menu').onclick=menu
+$('mute').onclick=toggleSound
+$('power').onclick=power
+$('undo').onclick=undo
+$('retry').onclick=()=>rewind(s.idx,true)
+$('ledger').onclick=()=>ledger()
+document.addEventListener('pointerdown',()=>{wake();if(!document.hasFocus())window.focus()},{capture:true})
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ const key=e.key.toLowerCase()
+ if(key==='escape'){e.preventDefault();if(panel)dismiss();else if(alt)power();else menu();return}
+ if(e.target.matches('input,textarea'))return
+ if(e.repeat&&key!=='tab'){e.preventDefault();return}
+ if(key==='m'){toggleSound();return}
+ wake()
+ if(panel){
+  if(key==='tab'){
+   const focus=[...dialog.querySelectorAll('button,input,textarea')],pos=focus.indexOf(document.activeElement)
+   if(pos<0||!e.shiftKey&&pos===focus.length-1||e.shiftKey&&pos===0){e.preventDefault();focus[e.shiftKey?focus.length-1:0].focus()}
+  }else if(key==='l'&&panel==='ledger')dismiss()
+  else if(key===' '&&fallback&&e.target===dialog){e.preventDefault();fallback()}
+  return
+ }
+ switch(key){
+  case ' ':e.preventDefault();hammer();break
+  case 'l':ledger();break
+  case 'z':undo();break
+  case 'r':rewind(s.idx,true);break
+  case 'b':power();break
+  case 'arrowleft':case 'arrowright':{
+   e.preventDefault()
+   const list=choices(s,alt)
+   if(list.length){let k=list.indexOf(hover);const i=list[k===-1?0:(k+(key==='arrowleft'?-1:1)+list.length)%list.length];guests[i].focus();inspect(i)}
+   break
+  }
+  default:if(/^[1-4]$/.test(key))tryBid(+key-1)
+ }
+})
+let resumed=false
+try{const data=localStorage.getItem(saveKey);if(data){restore(data);resumed=true}}catch{}
+makeRoom();sync()
+if(!saved)toast('Storage blocked · Use Menu → Save ticket')
+else if(resumed&&game.log.length)toast('Resumed · Night '+(s.n+1)+' · Lot '+(s.idx+1))
+
+</script>
+</body></html>
+<!--
+# One More Turn licensing
+
+The MIT license in LICENSE covers the original source code of the arcade,
+all five games and the build tools. This includes code for drawing graphics
+and synthesizing audio.
+
+The MIT grant excludes artwork, illustrations, character designs, sprites,
+animations, screenshots, music, compositions, sound recordings, dialogue
+and narrative text. This applies even when a file embeds these materials
+as data, drawing instructions or musical notes. Their respective owners
+reserve all rights unless a separate license permits reuse.
+
+The arcade background and five illustrated covers use OpenAI image generation.
+Jersey 10 and DM Sans retain their own SIL Open Font Licenses in
+site/art/jersey.txt and site/art/dm-sans-LICENSE.txt. The arcade also
+includes both font notices under Credits.
+
+MIT License
+
+Copyright (c) 2026 dills122
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

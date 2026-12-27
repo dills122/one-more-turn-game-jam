@@ -1,0 +1,799 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snip Shop • The glasshouse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#271e28;display:grid;place-items:center;height:100dvh;overflow:hidden}
+#game{width:min(100vw,169.41dvh);height:auto;display:block;outline:0;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;font:600 19px "Trebuchet MS",system-ui,sans-serif}
+text{pointer-events:none}.serif{font:700 32px Georgia,"Times New Roman",serif}.cap{letter-spacing:1px;font-weight:800}.nums{font-variant-numeric:tabular-nums}
+[data-id]{cursor:pointer}
+#fx{pointer-events:none}.rise{transform-origin:center;transform-box:fill-box;animation:rise .52s cubic-bezier(.34,1.55,.52,1) both}
+@keyframes rise{0%{transform:scale(.15) rotate(-27deg)}}
+.glint{animation:glint 1.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes glint{50%{transform:scale(.88);opacity:.32}}
+.buzz{animation:buzz 1.7s ease-in-out infinite alternate}
+@keyframes buzz{from{transform:translate(0px,-3px)}to{transform:translate(4px,3px)}}
+.float{animation:float 10s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(12px,-32px);opacity:.14}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body>
+<svg viewBox="0 0 1440 850" id="game" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Snip Shop. Press A for the glowing first sale. Press H for controls." tabindex="0">
+<defs id="assets"></defs><g id="outside"></g><g id="board"></g><g id="fx"></g></svg>
+<script>
+// Snip Shop | deterministic orchid model. Uppercase petals, lowercase bee passengers.
+const COLORS='PBYV', names={P:'Pink',B:'Blue',Y:'Gold',V:'Lilac'};
+const stops=['First posy','The arcade','Ribbon fair','Garden gate','Twin houses','Evening tea','Honey lane','Bee parade','West wind','East wind','The exhibition','Grand opening'];
+const keyList=s=>s.a.map(x=>x[0]);
+const bed=(s,k)=>s.a.find(x=>x[0]===k);
+const parts=(s,k)=>k==='D'&&bed(s,'A')?'AB':k==='F'&&bed(s,'E')?'CE':k;
+const branches=s=>keyList(s).concat(bed(s,'A')?['D']:[],bed(s,'E')?['F']:[]);
+const spray=(s,k)=>[...parts(s,k)].map(b=>bed(s,b)[1]).join('');
+const sorted=v=>v.toUpperCase().split('').sort().join('');
+const seal=(s,k)=>s.seals['ABCDEF'.indexOf(k)];
+const findOrder=(s,v)=>{let code=sorted(v);return s.o.findIndex(([c,p],i)=>!((s.sold>>i)&1)&&code===c)};
+const orderAt=(s,k)=>findOrder(s,spray(s,k));
+const ready=s=>branches(s).map(k=>[k,orderAt(s,k)]).filter(x=>x[1]>=0);
+const buds=s=>s.a.flatMap(([b,v])=>Array.from(v,(c,i)=>b+i));
+const petal=(s,u)=>bed(s,u[0])[1][+u[1]];
+const room=s=>s.a.map(e=>e[1]).join('').toUpperCase();
+const showScore=s=>s.ex&&s.a.some(([b,v])=>sorted(v)===s.ex)?8:0;
+const earnings=s=>s.cash+showScore(s);
+function outcome(s,k,mode=0){
+ let take=parts(s,k),v=spray(s,k),i=findOrder(s,v),bee=i!==-1&&v!==v.toUpperCase(),pay=i<0?0:s.o[i][1]+(bee?3:0);
+ let j=keyList(s).indexOf(take[0]),l=s.a.length;
+ function side(right){let [b,r]=s.a[(j+(right?take.length:l-1))%l];return b+(right?0:r.length-1)}
+ let copy=side(!s.wind),from=mode==='mirror'?side(s.wind):mode==='keep'?take[0]+'0':'';
+ let pair=(from?petal(s,from):seal(s,k))+petal(s,copy);
+ return {take,v,i,pay,bee,copy,from,pair:pair.toUpperCase(),j}
+}
+// cA, rA for special cut, gA0B1 for single swap, tAB for spray swap, vA1 for clipping.
+function step(s,m){
+ let [op,k,j,h,n]=m, t={...s,a:s.a.map(x=>x.slice()),left:s.left-1};
+ if(op==='c'||op==='r'){
+  let p=outcome(s,k,op==='r'?s.root:0);
+  t.a.splice(p.j,p.take.length,[k,p.pair]); t.cash+=p.pay;
+  if(p.i>=0)t.sold|=1<<p.i;
+  if(s.d>=6){
+   t.a.forEach(e=>e[1]=e[1].toUpperCase());
+   let slot=bed(t,p.copy[0]),ix=+p.copy[1];slot[1]=slot[1].slice(0,ix)+slot[1][ix].toLowerCase()+slot[1].slice(ix+1)
+  }
+  if(s.d>=8)t.wind=!s.wind
+ }else{
+  function put(b,i,val){let r=bed(t,b),x=[...r[1]];x[i]=val;r[1]=x.join('')}
+  if(op==='v'){let old=petal(t,k+j);put(k,j,old===old.toLowerCase()?s.clip.toLowerCase():s.clip);t.clip='';t.left++}
+  if(op==='g'){put(k,j,petal(s,h+n));put(h,n,petal(s,k+j))}
+  if(op==='t'){bed(t,k)[1]=bed(s,j)[1];bed(t,j)[1]=bed(s,k)[1]}
+  if(s.free===op){t.left++;t.free=''}
+ }
+ return t
+}
+function grafts(s){
+ let list=[],u=buds(s);
+ for(let i=0;i<u.length;i++){
+  let x=u[i],a=petal(s,x);
+  for(let j=i+1;j<u.length;j++)if(a!==petal(s,u[j]))list.push('g'+x+u[j]);
+  if(s.clip&&s.clip!==a.toUpperCase())list.push('v'+x)
+ }
+ if(s.d)for(let i=0;i<s.a.length;i++)for(let j=i+1;j<s.a.length;j++){
+  if(s.a[i][1]!==s.a[j][1])list.push('t'+s.a[i][0]+s.a[j][0])
+ }
+ return list
+}
+const opening={a:[['A','PPY'],['B','PB'],['C','BPP']],seals:'PYBBPB',o:[['PPY',5],['BP',4],['BY',6],['PP',3],['BPP',5],['BBPP',13],['PPP',7]],goal:22,left:5};
+function market(d,data,tool='',root='',clip=''){
+ return {...data,d,sold:0,cash:0,clip,root,free:tool,wind:d===9||d===11}
+}
+const bank=[[{"a":[["A","PPY"],["B","PB"],["C","BPP"]],"seals":"PYBBPB","o":[["PPY",5],["BP",4],["BY",6],["PP",3],["BPP",5],["BBPP",13],["PPP",7]],"goal":22,"left":5}],[{"seals":"PBPPYP","a":[["A","YB"],["B","PYY"],["C","BB"],["E","PP"]],"o":[["PP",6],["BY",6],["YY",5],["BB",5],["PYY",8],["BBYY",10],["BBPYY",13],["BBYYY",14]],"left":5,"goal":25,"star":32},{"seals":"PBPYPP","a":[["A","BP"],["B","PYB"],["C","YP"],["E","YY"]],"o":[["BP",6],["YY",6],["PP",5],["BY",5],["BPY",8],["BPYY",11],["BBPY",12],["BPYYY",12]],"left":5,"goal":25,"star":32},{"seals":"PYYYPY","a":[["A","PP"],["B","BPY"],["C","YP"],["E","BB"]],"o":[["PP",6],["PY",5],["BP",5],["YY",5],["BPY",8],["BBPP",10],["BPPYY",12],["BPPPY",13]],"left":5,"goal":27,"star":34},{"seals":"PPBYPP","a":[["A","PP"],["B","YPY"],["C","BB"],["E","PY"]],"o":[["BB",6],["PP",6],["PY",6],["BP",6],["PYY",8],["BBPP",10],["BPPYY",12],["PPPYY",12]],"left":5,"goal":27,"star":34},{"seals":"BPPPBP","a":[["A","PY"],["B","YBY"],["C","BB"],["E","PP"]],"o":[["PP",6],["BB",6],["BP",6],["PY",6],["BYY",8],["BBPY",11],["PPPP",11],["BBYYY",12]],"left":5,"goal":31,"star":38},{"seals":"PPYBPP","a":[["A","PB"],["B","PBP"],["C","YB"],["E","YP"]],"o":[["BY",6],["BP",5],["PY",5],["YY",6],["BB",5],["BPP",8],["BPPY",10],["BBYY",11]],"left":5,"goal":25,"star":32},{"seals":"BBBYPB","a":[["A","PB"],["B","YYB"],["C","PY"],["E","PP"]],"o":[["BP",6],["PP",6],["BY",5],["PY",5],["BYY",7],["BPPP",10],["BPPYY",13],["BBPPY",13]],"left":5,"goal":29,"star":34},{"seals":"PBPBYP","a":[["A","YY"],["B","PPB"],["C","BP"],["E","YP"]],"o":[["YY",5],["PY",6],["PP",5],["BB",6],["BPP",8],["BBPY",12],["BBPPP",13],["BPPPP",13]],"left":5,"goal":25,"star":32},{"seals":"YYBPPB","a":[["A","YY"],["B","BBP"],["C","BP"],["E","BY"]],"o":[["YY",6],["BP",6],["BY",5],["BB",5],["BBP",7],["BYYY",10],["BBBPY",14],["BBPYY",13]],"left":5,"goal":31,"star":36},{"seals":"PYYBYB","a":[["A","BP"],["B","PYB"],["C","YP"],["E","BB"]],"o":[["BP",5],["PY",5],["PP",5],["YY",5],["BPY",8],["BPPY",12],["BBPP",12],["BPYY",10]],"left":5,"goal":23,"star":30},{"seals":"YBPBBY","a":[["A","YB"],["B","YPY"],["C","BB"],["E","YP"]],"o":[["PY",6],["BY",6],["BB",5],["YY",5],["BP",6],["PYY",8],["BBBY",12],["BPYY",10]],"left":5,"goal":31,"star":38},{"seals":"BYBPBP","a":[["A","PP"],["B","BYP"],["C","YB"],["E","BP"]],"o":[["BY",6],["BP",6],["BB",6],["YY",5],["BPY",8],["BPPP",10],["PPYY",12],["BBPPP",13]],"left":5,"goal":26,"star":33},{"seals":"BBYYPB","a":[["A","PB"],["B","YYB"],["C","YP"],["E","BY"]],"o":[["BP",6],["BY",6],["PP",6],["PY",5],["BYY",8],["BBYY",11],["PPPY",10],["BPYYY",13]],"left":5,"goal":31,"star":38},{"seals":"PYYYBB","a":[["A","PP"],["B","YYP"],["C","PY"],["E","BB"]],"o":[["PY",6],["PP",6],["BB",6],["BY",5],["BP",6],["PPPY",10],["BPPY",10],["BBBY",12]],"left":5,"goal":24,"star":31},{"seals":"YBPBPB","a":[["A","PY"],["B","YBB"],["C","PB"],["E","BB"]],"o":[["BB",5],["BP",5],["PP",5],["PY",5],["BBY",8],["BBPY",10],["BBBPY",13],["BBPYY",13]],"left":5,"goal":28,"star":33},{"seals":"BYYYBB","a":[["A","YP"],["B","BBY"],["C","PB"],["E","YB"]],"o":[["PY",6],["BP",5],["BB",6],["YY",5],["PP",5],["BBY",7],["BPPY",12],["BBBY",10]],"left":5,"goal":24,"star":30},{"seals":"BYPPYB","a":[["A","BP"],["B","BBB"],["C","PP"],["E","PY"]],"o":[["PY",6],["BP",5],["BY",6],["BB",6],["BBB",8],["BPPY",12],["BBBPP",12],["BBBBP",12]],"left":5,"goal":30,"star":37},{"seals":"YYBYYB","a":[["A","YY"],["B","PPP"],["C","PB"],["E","YB"]],"o":[["BP",6],["YY",6],["BY",5],["PY",6],["PP",6],["PPP",7],["BPYY",11],["BPPY",12]],"left":5,"goal":25,"star":32},{"seals":"PBYYBY","a":[["A","YY"],["B","PPY"],["C","PP"],["E","BP"]],"o":[["PP",6],["YY",5],["BY",6],["BP",6],["PPY",8],["BPPY",10],["PPPPY",13],["PPYYY",14]],"left":5,"goal":36,"star":41},{"seals":"PPPPPB","a":[["A","BB"],["B","PBB"],["C","YY"],["E","PY"]],"o":[["BB",5],["YY",6],["PP",5],["PY",5],["BP",5],["BBP",8],["BYYY",10],["BBPYY",12]],"left":5,"goal":24,"star":29},{"seals":"PYYPPP","a":[["A","PP"],["B","BYP"],["C","PB"],["E","BB"]],"o":[["BB",6],["BP",6],["PP",5],["BY",5],["BPY",7],["BBPP",11],["BBPPY",14],["BPPPY",12]],"left":5,"goal":31,"star":36},{"seals":"BYBBYP","a":[["A","PB"],["B","BBB"],["C","BB"],["E","PY"]],"o":[["BP",6],["BB",5],["BY",6],["PY",6],["BBB",7],["BPPY",12],["BBBPY",12],["BBBBB",14]],"left":5,"goal":33,"star":40},{"seals":"YBPPYP","a":[["A","YP"],["B","BYB"],["C","PP"],["E","YY"]],"o":[["YY",5],["PP",5],["PY",5],["BP",6],["BBY",8],["PYYY",11],["BBPPY",14],["BPPYY",14]],"left":5,"goal":31,"star":36},{"seals":"YYYBYB","a":[["A","YP"],["B","PPY"],["C","BP"],["E","PP"]],"o":[["PY",6],["BP",6],["BY",6],["PP",5],["PPY",7],["PPPY",10],["BPPPY",12],["PPPYY",12]],"left":5,"goal":30,"star":37}],[{"seals":"PVYPPY","a":[["A","BY"],["B","YV"],["C","BPV"],["E","YP"]],"o":[["PY",4],["VY",5],["BP",4],["YY",5],["BPV",6],["BPYY",15],["BBYY",16],["BBPPV",16]],"left":5,"goal":26,"star":33},{"seals":"PYYVBY","a":[["A","YP"],["B","BV"],["C","VYY"],["E","YY"]],"o":[["VY",5],["VV",4],["YY",4],["VYY",7],["BPYY",14],["PYYY",13],["VVYYY",13],["PVYYY",14]],"left":5,"goal":30,"star":35},{"seals":"YVYYBP","a":[["A","VP"],["B","YP"],["C","VVB"],["E","BB"]],"o":[["PY",5],["PV",4],["BB",5],["VV",5],["YY",5],["PP",4],["BBPY",16],["BPVY",15]],"left":5,"goal":19,"star":26},{"seals":"PVVBYP","a":[["A","BP"],["B","VP"],["C","YYY"],["E","VY"]],"o":[["BP",4],["VY",5],["PV",4],["BY",5],["YYY",7],["BPVY",15],["PVYYY",18],["BYYYY",16]],"left":5,"goal":37,"star":44},{"seals":"VVPBPB","a":[["A","VVY"],["B","YB"],["C","VY"],["E","PY"]],"o":[["BV",6],["BY",6],["VVY",8],["PVYY",12],["BVVV",14],["PYYY",13],["BVVYY",13],["BVVVY",15]],"left":5,"goal":41,"star":45},{"seals":"YPPPBV","a":[["A","BB"],["B","BP"],["C","VYP"],["E","YP"]],"o":[["PY",4],["BP",4],["BB",4],["PV",5],["PVY",7],["BBPY",16],["BBPV",16],["BPPVY",17]],"left":5,"goal":37,"star":44},{"seals":"PBVYPY","a":[["A","VP"],["B","BB"],["C","VYP"],["E","YP"]],"o":[["BB",5],["PV",4],["BV",5],["BP",5],["PVY",7],["BBVY",14],["BBPV",14],["PPVVY",18]],"left":5,"goal":21,"star":28},{"seals":"VYYVBP","a":[["A","YY"],["B","BP"],["C","BVB"],["E","PP"]],"o":[["YY",5],["BP",4],["BV",4],["BY",5],["BBV",7],["PPYY",15],["BBPY",15],["BPYY",15]],"left":5,"goal":37,"star":42},{"seals":"BVBPYV","a":[["A","VY"],["B","BV"],["C","PV"],["E","PPB"]],"o":[["PP",4],["PV",5],["VY",6],["VVVY",11],["BPVY",13],["BBPPP",14],["BPPPV",14],["BPPVY",15]],"left":5,"goal":29,"star":33},{"seals":"YBYVPV","a":[["A","BY"],["B","PV"],["C","BBB"],["E","VB"]],"o":[["PV",5],["BY",4],["VY",4],["BB",4],["BBB",6],["BPVV",14],["BPVY",15],["BBBVV",18]],"left":5,"goal":35,"star":40},{"seals":"VPBBPB","a":[["A","VV"],["B","YP"],["C","PPP"],["E","PB"]],"o":[["PY",5],["VV",4],["PP",5],["VY",4],["PPP",7],["PPVV",16],["PVVY",14],["PPPPY",18]],"left":5,"goal":20,"star":27},{"seals":"VYPYPP","a":[["A","BY"],["B","VV"],["C","YYP"],["E","VY"]],"o":[["BP",6],["VV",5],["PYY",6],["VVVY",14],["BPYY",11],["BVVY",12],["PVVYY",15],["BVYYY",15]],"left":5,"goal":28,"star":36},{"seals":"BYVPPY","a":[["A","BV"],["B","BP"],["C","YY"],["E","PPB"]],"o":[["PY",5],["BV",5],["BPP",6],["BBVY",11],["PPPY",14],["BBPP",12],["BBPYY",13],["BBPPP",16]],"left":5,"goal":28,"star":35},{"seals":"YVYBBY","a":[["A","YP"],["B","YV"],["C","PVY"],["E","YB"]],"o":[["PY",5],["VY",4],["YY",5],["PV",5],["PVY",6],["BVYY",15],["BPVVY",16],["BPVYY",18]],"left":5,"goal":28,"star":35},{"seals":"PBVYYB","a":[["A","PP"],["B","BB"],["C","BYB"],["E","VP"]],"o":[["PP",4],["BB",4],["PV",4],["BP",5],["PY",4],["PPPV",16],["BPPY",14],["BBPP",14]],"left":5,"goal":17,"star":23},{"seals":"YVYYPY","a":[["A","VYP"],["B","BP"],["C","YB"],["E","BB"]],"o":[["VY",6],["YY",6],["BB",4],["PVY",6],["BBBP",13],["BPVYY",14],["BBPVY",16],["BPPVY",14]],"left":5,"goal":30,"star":38},{"seals":"BYPPPB","a":[["A","YY"],["B","YV"],["C","BY"],["E","PBB"]],"o":[["PP",6],["BP",6],["BY",4],["BBP",7],["VYYY",13],["BPPY",11],["BVYY",11],["BBBYY",13]],"left":5,"goal":36,"star":42},{"seals":"BBYPVP","a":[["A","VP"],["B","YV"],["C","BYB"],["E","BB"]],"o":[["BB",5],["VY",4],["VV",5],["BY",5],["BBY",7],["BPVY",15],["PVVY",15],["BBPVY",16]],"left":5,"goal":42,"star":47},{"seals":"YPBVBY","a":[["A","VY"],["B","BP"],["C","PVP"],["E","YY"]],"o":[["BP",5],["YY",5],["PP",5],["BV",5],["BB",5],["PPV",7],["BPPPV",16],["PPPVY",17]],"left":5,"goal":22,"star":29},{"seals":"YBPPVB","a":[["A","YP"],["B","BPV"],["C","PB"],["E","VV"]],"o":[["PV",6],["VV",6],["BP",4],["BPVV",11],["BBVV",11],["BPPPY",15],["BBPVY",16],["BPPPV",13]],"left":5,"goal":32,"star":37},{"seals":"VVVVPB","a":[["A","BP"],["B","PP"],["C","VV"],["E","YVV"]],"o":[["BP",5],["PV",5],["PP",6],["BB",5],["BPPY",12],["PPPV",14],["VVVVY",15],["PVVVY",15]],"left":5,"goal":39,"star":43},{"seals":"BYBBBY","a":[["A","BP"],["B","BY"],["C","BYP"],["E","VP"]],"o":[["PV",4],["BY",4],["BP",5],["BB",5],["BPY",6],["BBPPY",17],["BPVYY",18],["BPPVY",18]],"left":5,"goal":27,"star":32},{"seals":"BVPYVB","a":[["A","VV"],["B","PV"],["C","BBB"],["E","VY"]],"o":[["VY",5],["PV",4],["VV",5],["BV",4],["BBB",6],["VVVY",15],["PVVV",14],["BBBVV",16]],"left":5,"goal":25,"star":32},{"seals":"PBYVPV","a":[["A","BP"],["B","VPP"],["C","PP"],["E","YB"]],"o":[["BV",5],["VV",4],["BP",6],["BY",5],["PPPY",14],["BPPY",11],["BBPY",11],["BBPPV",13]],"left":5,"goal":30,"star":35}],[{"seals":"YPVPPV","a":[["A","BB"],["B","YV"],["C","BVV"],["E","PV"]],"o":[["BV",4],["VY",6],["PV",5],["BPVV",13],["BPVY",12],["BBPVV",14],["BPVVV",13],["PVVVV",16]],"left":6,"goal":31,"star":41},{"seals":"BBPYVY","a":[["A","PY"],["B","BY"],["C","VP"],["E","VPY"]],"o":[["VY",6],["PV",5],["PY",6],["PPPY",11],["BPYY",11],["BPVY",13],["BPVYY",13],["PPVYY",14]],"left":6,"goal":36,"star":41},{"seals":"BPYYPY","a":[["A","YB"],["B","PB"],["C","YV"],["E","PYV"]],"o":[["BP",6],["BY",6],["PY",6],["VY",5],["PV",6],["PVY",8],["BVYY",10],["BPPY",12]],"left":6,"goal":37,"star":43},{"seals":"PVYPVY","a":[["A","VP"],["B","PP"],["C","BB"],["E","VYY"]],"o":[["PP",6],["BB",6],["BV",5],["VV",6],["PY",6],["VYY",7],["BBPP",12],["BPVYY",14]],"left":6,"goal":25,"star":31},{"seals":"BVYVBY","a":[["A","YV"],["B","VB"],["C","PB"],["E","BYV"]],"o":[["PV",5],["BP",4],["VY",6],["VVVY",11],["BBBYY",13],["BVVYY",15],["BBPVY",16],["BBBPY",16]],"left":6,"goal":34,"star":38},{"seals":"BVYBYY","a":[["A","YPB"],["B","BV"],["C","YP"],["E","BB"]],"o":[["PY",5],["VY",6],["YY",6],["BPY",7],["BBBV",12],["BBPV",13],["BBPY",12],["BPVYY",14]],"left":6,"goal":34,"star":42},{"seals":"BYPBBP","a":[["A","YY"],["B","VV"],["C","VB"],["E","PYP"]],"o":[["VV",5],["YY",5],["BV",6],["VY",6],["PP",5],["BVVV",11],["PVYY",11],["BPPVY",12]],"left":6,"goal":29,"star":34},{"seals":"VYBPBY","a":[["A","PP"],["B","VB"],["C","PB"],["E","BPY"]],"o":[["BP",5],["BV",6],["BB",5],["PY",6],["BPY",7],["BBPP",12],["BBPVY",12],["BBBPY",13]],"left":6,"goal":24,"star":31},{"seals":"BBYYBV","a":[["A","VYP"],["B","VB"],["C","BP"],["E","PV"]],"o":[["YY",4],["PV",6],["VY",6],["PVY",7],["BPYY",11],["PPVY",13],["PPPV",14],["BBPVV",13]],"left":6,"goal":31,"star":39},{"seals":"YPYYBY","a":[["A","YVY"],["B","VB"],["C","PV"],["E","BY"]],"o":[["PV",6],["YY",4],["BV",5],["BVVY",11],["BBYY",12],["BPVY",13],["BPVV",12],["BVYY",12]],"left":6,"goal":27,"star":32},{"seals":"VPPVBY","a":[["A","BP"],["B","YB"],["C","YP"],["E","VPY"]],"o":[["BP",5],["BY",5],["VY",5],["PY",5],["PVY",8],["BBPP",12],["BVYY",11],["BPVYY",12]],"left":6,"goal":34,"star":41},{"seals":"PYYVYB","a":[["A","PB"],["B","VV"],["C","YV"],["E","VYP"]],"o":[["BP",6],["VV",6],["PY",5],["PV",6],["BB",5],["PVY",8],["PVVVY",14],["VVVYY",13]],"left":6,"goal":26,"star":33},{"seals":"VVVBBY","a":[["A","YPB"],["B","YY"],["C","PY"],["E","PV"]],"o":[["BP",5],["PV",4],["PY",6],["BV",4],["BB",5],["PPYY",12],["PVYY",11],["BPYYY",14]],"left":6,"goal":33,"star":37},{"seals":"PPBYYB","a":[["A","YV"],["B","PP"],["C","VB"],["E","YYB"]],"o":[["BV",4],["VY",4],["BY",4],["PVVY",11],["BVVY",14],["BPVYY",16],["BBVYY",16],["BBVVY",13]],"left":6,"goal":24,"star":34},{"seals":"BBBBYP","a":[["A","VP"],["B","BP"],["C","YY"],["E","YVV"]],"o":[["PV",5],["BP",6],["YY",5],["BB",5],["BY",6],["VYYY",12],["BPVVY",13],["VVVYY",14]],"left":6,"goal":30,"star":36},{"seals":"YBPBPP","a":[["A","VY"],["B","BB"],["C","YP"],["E","VBB"]],"o":[["PY",6],["BB",5],["PV",6],["BY",6],["YY",6],["BBV",8],["BVVY",11],["BBVVY",13]],"left":6,"goal":26,"star":33},{"seals":"BVYVBP","a":[["A","PPP"],["B","YY"],["C","BP"],["E","PV"]],"o":[["BP",6],["BV",4],["PV",6],["PPPY",12],["PPVYY",16],["PPPYY",13],["PPPPV",14],["BPPPY",15]],"left":6,"goal":39,"star":43},{"seals":"PVVYBB","a":[["A","BY"],["B","BP"],["C","YY"],["E","BYV"]],"o":[["BP",5],["YY",6],["VY",6],["BB",6],["PV",5],["BVY",8],["BPYY",11],["BBBY",10]],"left":6,"goal":26,"star":33},{"seals":"VPBPVV","a":[["A","VP"],["B","YV"],["C","YP"],["E","VBB"]],"o":[["PV",6],["VY",5],["VV",6],["PY",5],["BBV",7],["PVVY",11],["BBPVV",14],["BPPVY",14]],"left":6,"goal":36,"star":42},{"seals":"YYPBPB","a":[["A","YV"],["B","YB"],["C","VB"],["E","BPV"]],"o":[["VY",6],["BY",6],["YY",6],["PY",6],["BPV",7],["BVVY",11],["BBYY",12],["BVYY",10]],"left":6,"goal":26,"star":33},{"seals":"PYBBYV","a":[["A","VP"],["B","YV"],["C","YPV"],["E","BP"]],"o":[["VV",6],["PV",5],["BV",5],["VY",5],["PVYY",11],["VVVY",11],["PVVY",12],["BPPVY",14]],"left":6,"goal":41,"star":45},{"seals":"YVYVPY","a":[["A","BY"],["B","VB"],["C","YP"],["E","VYY"]],"o":[["PY",6],["BV",5],["BP",6],["VY",5],["VV",6],["VYY",7],["BPYY",11],["PVVYY",12]],"left":6,"goal":30,"star":35},{"seals":"PPPVBB","a":[["A","YP"],["B","BP"],["C","VB"],["E","BBY"]],"o":[["BV",6],["BP",6],["PY",6],["PV",5],["BBY",7],["BBVY",12],["BBBPY",14],["BBBPV",13]],"left":6,"goal":32,"star":39},{"seals":"BYPBYY","a":[["A","YB"],["B","YY"],["C","VV"],["E","PYB"]],"o":[["BY",5],["YY",5],["VY",5],["VV",5],["BPY",8],["VVYY",10],["BVYY",10],["BPPPY",12]],"left":6,"goal":27,"star":34}],[{"seals":"PVBBPB","a":[["A","PBB"],["B","YP"],["C","VP"],["E","PP"]],"o":[["PY",5],["PV",5],["VV",4],["BP",4],["BV",5],["BBP",6],["BPPV",16],["BBPPP",16]],"left":6,"goal":41,"star":46},{"seals":"BVYPBY","a":[["A","YB"],["B","VV"],["C","BPV"],["E","PY"]],"o":[["YY",4],["PY",5],["BPV",7],["BVYY",14],["VVYY",12],["PVVY",14],["BPPVV",16],["BBPPY",16]],"left":6,"goal":35,"star":43},{"seals":"YBBPPP","a":[["A","VVP"],["B","YY"],["C","BY"],["E","VP"]],"o":[["YY",4],["PP",6],["PVV",7],["BPVV",14],["YYYY",14],["PPVYY",13],["PVVYY",16],["PVVVY",16]],"left":6,"goal":30,"star":44},{"seals":"BPPBBV","a":[["A","PBV"],["B","PP"],["C","VV"],["E","YP"]],"o":[["PP",4],["VV",5],["BP",5],["PV",4],["BPV",6],["PPVY",16],["BPPP",16],["BPVVV",17]],"left":6,"goal":41,"star":47},{"seals":"BVPVPP","a":[["A","VVP"],["B","VV"],["C","YP"],["E","PB"]],"o":[["VV",5],["PY",5],["BV",4],["VY",4],["PP",5],["PVV",6],["BPVY",14],["PPVVY",18]],"left":6,"goal":24,"star":33},{"seals":"VYYYYB","a":[["A","VBY"],["B","VV"],["C","PB"],["E","BB"]],"o":[["PY",6],["BY",4],["BB",4],["BVY",8],["BBPV",12],["BBBP",13],["BBVVY",15],["BBVVV",15]],"left":6,"goal":31,"star":36},{"seals":"PVPYBY","a":[["A","VPV"],["B","BY"],["C","VY"],["E","YP"]],"o":[["BY",4],["PY",5],["VY",5],["VV",5],["BV",5],["PV",5],["BVYY",14],["VVYY",14]],"left":6,"goal":24,"star":33},{"seals":"PYYYVP","a":[["A","YVV"],["B","BP"],["C","VP"],["E","BB"]],"o":[["BB",4],["PV",5],["BP",4],["VY",4],["BY",5],["PY",5],["PVVVY",18],["BBPVV",16]],"left":6,"goal":30,"star":36},{"seals":"YPPVBV","a":[["A","VB"],["B","VBY"],["C","BP"],["E","VY"]],"o":[["VV",6],["BV",4],["BY",4],["BBY",8],["BVY",7],["PVVY",14],["BBVVY",13],["BBBVY",15]],"left":6,"goal":34,"star":38},{"seals":"PPBVBY","a":[["A","BV"],["B","YY"],["C","PBY"],["E","PY"]],"o":[["BY",6],["VY",6],["BV",5],["BPY",8],["BVYY",14],["BBYY",14],["BPPYY",13],["BBPYY",14]],"left":6,"goal":33,"star":38},{"seals":"PBPVBB","a":[["A","PYY"],["B","VV"],["C","BP"],["E","BY"]],"o":[["VV",5],["BY",4],["PV",4],["BB",4],["PY",5],["PYY",7],["BVVY",15],["BPYY",14]],"left":6,"goal":19,"star":27},{"seals":"YYBBBY","a":[["A","PPV"],["B","PP"],["C","PV"],["E","YB"]],"o":[["BY",5],["PP",4],["BP",5],["PY",5],["PPV",6],["BPPY",16],["BBYY",16],["PPPVV",18]],"left":6,"goal":43,"star":48},{"seals":"YVVBVV","a":[["A","BY"],["B","PB"],["C","BVB"],["E","VV"]],"o":[["BB",5],["BV",6],["VV",4],["BBV",6],["BBPY",13],["VVVV",11],["BBBY",11],["BBVVV",16]],"left":6,"goal":40,"star":44},{"seals":"PBBBVB","a":[["A","VPY"],["B","PP"],["C","BY"],["E","YP"]],"o":[["PY",5],["BY",4],["PP",4],["VV",4],["BB",4],["BV",4],["PVYY",15],["BPVYY",16]],"left":6,"goal":28,"star":33},{"seals":"VYVPPP","a":[["A","YYV"],["B","VY"],["C","YB"],["E","BP"]],"o":[["BY",4],["VY",4],["BP",4],["BV",5],["YY",5],["BVYY",15],["BBYY",14],["BBPY",15]],"left":6,"goal":17,"star":26},{"seals":"YYPYYP","a":[["A","YPV"],["B","YV"],["C","BV"],["E","PY"]],"o":[["PY",5],["BV",5],["VY",5],["YY",5],["PP",5],["PVYY",14],["BPVV",16],["BVYY",16]],"left":6,"goal":26,"star":35},{"seals":"YPPYPB","a":[["A","BV"],["B","YB"],["C","VP"],["E","PPV"]],"o":[["PV",4],["VY",4],["PY",4],["PPV",6],["BBVY",14],["PPPY",11],["BBPV",14],["BVVY",12]],"left":6,"goal":38,"star":42},{"seals":"VPVVBV","a":[["A","BY"],["B","YV"],["C","PPP"],["E","VP"]],"o":[["BV",5],["VV",5],["BY",4],["PPP",6],["BPVY",13],["PPPVY",14],["BPPPV",15],["PPPPY",16]],"left":6,"goal":30,"star":38},{"seals":"YBBYYB","a":[["A","YYB"],["B","YY"],["C","PV"],["E","VV"]],"o":[["VV",4],["PV",4],["YY",5],["BV",4],["BP",4],["BY",5],["VVYY",14],["VVVY",14]],"left":6,"goal":21,"star":30},{"seals":"VVBYPP","a":[["A","BPY"],["B","VV"],["C","BY"],["E","PB"]],"o":[["VV",4],["BP",4],["BV",4],["BY",4],["BPY",6],["BBPYY",18],["BBVVY",18],["BBPVY",17]],"left":6,"goal":21,"star":30},{"seals":"YVPBYP","a":[["A","BV"],["B","YV"],["C","VYV"],["E","PV"]],"o":[["BV",4],["PP",6],["PV",6],["VVV",7],["BVYY",14],["BVVY",13],["BPVV",12],["PVVVY",13]],"left":6,"goal":32,"star":36},{"seals":"YYPBVP","a":[["A","PV"],["B","YP"],["C","BY"],["E","BBB"]],"o":[["BB",6],["BP",6],["PY",5],["BBB",7],["PYYY",14],["BPPV",11],["BBBBY",16],["BBBPY",13]],"left":6,"goal":31,"star":41},{"seals":"YPPPPB","a":[["A","YBY"],["B","PY"],["C","BP"],["E","VV"]],"o":[["VV",4],["BP",5],["PY",4],["PV",4],["BYY",6],["BPPY",14],["BBPV",14],["BPYYY",18]],"left":6,"goal":36,"star":45},{"seals":"VPYBYB","a":[["A","YVV"],["B","YP"],["C","BP"],["E","PV"]],"o":[["PY",5],["BP",4],["VY",4],["PV",4],["VVY",6],["PPVY",14],["PVYY",16],["PPVYY",16]],"left":6,"goal":23,"star":32}],[{"seals":"YVPYYB","a":[["A","YP"],["B","BVY"],["C","PB"],["E","BB"]],"o":[["PY",6],["BY",4],["BP",4],["PPVY",12],["BBBP",13],["BPPY",11],["BBBY",14],["BBBVY",13]],"left":6,"goal":28,"star":38},{"seals":"PVBPPB","a":[["A","YBY"],["B","PV"],["C","VB"],["E","BY"]],"o":[["PV",5],["BP",6],["BYY",6],["BVYY",13],["BBPVY",13],["BBYYY",14],["BPVYY",13],["BBVYY",14]],"left":6,"goal":28,"star":36},{"seals":"YBPPVP","a":[["A","VY"],["B","PPP"],["C","BY"],["E","PB"]],"o":[["PV",6],["PP",4],["BY",5],["PPP",6],["BBPY",14],["BPPY",13],["PPPVY",15],["BPPPV",13]],"left":6,"goal":34,"star":38},{"seals":"YYYPPY","a":[["A","YV"],["B","YYY"],["C","BB"],["E","VP"]],"o":[["VY",5],["BB",6],["PV",6],["YY",6],["PY",6],["BV",6],["PVVY",10],["BBPY",10]],"left":6,"goal":24,"star":33},{"seals":"BVBBYB","a":[["A","VP"],["B","PVP"],["C","BV"],["E","YB"]],"o":[["PV",6],["BV",5],["BP",6],["BY",5],["PPV",7],["BPVV",12],["BPPPV",14],["PPPVV",12]],"left":6,"goal":32,"star":41},{"seals":"VVVVVP","a":[["A","VV"],["B","VYV"],["C","BP"],["E","YY"]],"o":[["PY",4],["PV",5],["VV",5],["VVY",6],["BPVY",12],["PVVY",11],["VVYY",12],["PVVVV",16]],"left":6,"goal":32,"star":37},{"seals":"PBPYVV","a":[["A","BB"],["B","BYP"],["C","VB"],["E","BY"]],"o":[["BY",5],["BV",5],["BP",5],["BB",6],["BPY",7],["BBBY",11],["BBPVY",13],["BBBPY",13]],"left":6,"goal":29,"star":34},{"seals":"BPYPPV","a":[["A","VB"],["B","BBV"],["C","PY"],["E","VY"]],"o":[["BV",6],["PY",5],["BB",6],["PP",6],["BBV",7],["BVYY",11],["BPPV",10],["BBPVY",14]],"left":6,"goal":25,"star":34},{"seals":"PPBYPP","a":[["A","PP"],["B","VPV"],["C","VB"],["E","VY"]],"o":[["BV",5],["PP",5],["PV",5],["VY",5],["VV",5],["PVV",7],["BPPV",12],["BPPPV",14]],"left":6,"goal":29,"star":38},{"seals":"BPYBVB","a":[["A","YV"],["B","PP"],["C","BB"],["E","VYY"]],"o":[["BY",4],["BB",6],["VY",5],["PPVY",14],["PVYY",13],["BPPV",14],["BPPY",13],["BBVYY",16]],"left":6,"goal":31,"star":39},{"seals":"YYYVVV","a":[["A","VB"],["B","BPB"],["C","YV"],["E","PP"]],"o":[["VV",5],["BV",6],["BBP",6],["PPVY",12],["BVVY",13],["BPVY",14],["BBBPV",15],["BBPPV",14]],"left":6,"goal":37,"star":41},{"seals":"YVYVPP","a":[["A","YP"],["B","BYV"],["C","VY"],["E","YY"]],"o":[["PY",6],["YY",5],["BY",5],["VV",6],["BVY",8],["BVVYY",14],["BPVVY",14],["BBVYY",14]],"left":6,"goal":25,"star":34},{"seals":"BBBBVV","a":[["A","VP"],["B","BPY"],["C","YP"],["E","YV"]],"o":[["VY",5],["PV",5],["VV",5],["BB",6],["BP",5],["BPY",7],["BPPYY",14],["BPVVY",13]],"left":6,"goal":30,"star":35},{"seals":"YBYPBY","a":[["A","VP"],["B","VYV"],["C","BP"],["E","YY"]],"o":[["BY",5],["PY",5],["PV",6],["VVY",6],["PVYY",13],["BPVVY",16],["BPVVV",15],["PVVVY",15]],"left":6,"goal":31,"star":39},{"seals":"BBBVVB","a":[["A","YYV"],["B","BB"],["C","YP"],["E","YY"]],"o":[["VY",5],["BV",6],["PY",4],["VYY",8],["PYYY",13],["YYYY",13],["BYYY",14],["BVYYY",16]],"left":6,"goal":36,"star":44},{"seals":"YYBVPY","a":[["A","BB"],["B","YYY"],["C","BV"],["E","PP"]],"o":[["PP",5],["BV",6],["BB",5],["BP",6],["YY",6],["BBBV",12],["BPVY",12],["BBPV",12]],"left":6,"goal":23,"star":32},{"seals":"VBVBYP","a":[["A","VB"],["B","BPB"],["C","YB"],["E","PV"]],"o":[["PV",5],["BV",6],["VY",6],["BY",6],["BBP",7],["BPVV",12],["BBPVV",14],["BBBPV",13]],"left":6,"goal":32,"star":41},{"seals":"PVYVVB","a":[["A","YB"],["B","VB"],["C","PY"],["E","BBB"]],"o":[["PV",6],["PY",6],["BY",4],["BBBV",12],["BBBY",13],["BBBYY",15],["BBPVY",13],["BBBPY",15]],"left":6,"goal":37,"star":42},{"seals":"PBYBYB","a":[["A","YY"],["B","YPY"],["C","PV"],["E","YB"]],"o":[["PV",6],["BY",5],["YY",6],["BP",5],["PYY",7],["PVYY",11],["BPYYY",13],["PYYYY",12]],"left":6,"goal":30,"star":39},{"seals":"YYYVPP","a":[["A","PP"],["B","YYB"],["C","VB"],["E","YV"]],"o":[["VY",5],["PP",5],["BV",6],["YY",5],["BYY",8],["BBVYY",12],["PPYYY",14],["BYYYY",14]],"left":6,"goal":24,"star":33},{"seals":"BYVVVP","a":[["A","VB"],["B","YBB"],["C","PV"],["E","VY"]],"o":[["PV",5],["VY",6],["VV",6],["PY",6],["BY",5],["BBY",8],["BVVY",10],["BPVY",10]],"left":6,"goal":30,"star":39},{"seals":"BYVYBV","a":[["A","BV"],["B","PV"],["C","YYV"],["E","BP"]],"o":[["YY",5],["PV",4],["BY",6],["BP",4],["BBPV",13],["BPVY",14],["BPPVY",15],["PVVYY",14]],"left":6,"goal":28,"star":32},{"seals":"YBBYYP","a":[["A","BP"],["B","PYV"],["C","BY"],["E","PV"]],"o":[["PV",6],["BP",5],["BY",6],["PY",5],["VV",5],["PVY",7],["BPPV",11],["PPVVY",14]],"left":6,"goal":29,"star":34},{"seals":"YVPYBP","a":[["A","VV"],["B","PVY"],["C","VP"],["E","YB"]],"o":[["BY",6],["PV",5],["BV",5],["PY",5],["PVY",8],["VVVV",11],["BPVYY",14],["BVVVY",13]],"left":6,"goal":24,"star":33}],[{"seals":"PYYPVB","a":[["A","BP"],["B","BB"],["C","VPP"],["E","yV"]],"o":[["BP",5],["BB",5],["VY",4],["YY",5],["PPV",6],["BPPPV",16],["BPPVY",16],["PPVVY",18]],"left":6,"goal":41,"star":49},{"seals":"PBYYVP","a":[["A","YB"],["B","PB"],["C","PPY"],["E","vP"]],"o":[["BY",4],["BP",5],["PP",4],["VY",5],["PY",4],["PPY",7],["BPPYY",17],["PPVYY",17]],"left":6,"goal":31,"star":41},{"seals":"VBVBVP","a":[["A","PYP"],["B","YV"],["C","bV"],["E","PP"]],"o":[["PP",4],["BP",4],["PPY",6],["PPVY",13],["BPPV",13],["BVVY",14],["BPPVY",14],["PPVYY",13]],"left":6,"goal":45,"star":49},{"seals":"YYVBBB","a":[["A","YV"],["B","YVP"],["C","bV"],["E","YP"]],"o":[["BB",6],["BV",4],["VY",6],["BVYY",13],["PVYY",14],["BPPV",12],["BPVY",12],["BPYY",11]],"left":6,"goal":35,"star":51},{"seals":"VYYBBV","a":[["A","VB"],["B","PY"],["C","YVP"],["E","pP"]],"o":[["PP",5],["PY",5],["BV",4],["YY",4],["VV",4],["PVY",6],["BPVVY",18],["PPVVY",17]],"left":6,"goal":30,"star":40},{"seals":"YVPBBP","a":[["A","BY"],["B","VB"],["C","YVP"],["E","yY"]],"o":[["BV",5],["YY",5],["PY",5],["VY",5],["PVY",6],["BYYY",15],["BBPV",16],["BVVY",15]],"left":6,"goal":52,"star":58},{"seals":"BVVBVY","a":[["A","pV"],["B","VBV"],["C","YV"],["E","BV"]],"o":[["VV",6],["BV",5],["BY",6],["BVV",6],["BBVV",12],["BVVY",13],["BPVVY",14],["BPVVV",13]],"left":6,"goal":52,"star":57},{"seals":"PYPVYV","a":[["A","BY"],["B","pV"],["C","PBP"],["E","PP"]],"o":[["PP",5],["BY",5],["PV",5],["PY",5],["YY",4],["BPP",6],["PPPV",15],["BPPV",14]],"left":6,"goal":44,"star":53},{"seals":"VYYYBV","a":[["A","VV"],["B","pB"],["C","YVP"],["E","PV"]],"o":[["BP",4],["PV",5],["PY",5],["YY",5],["PP",4],["PVY",7],["BPPV",16],["PPPVV",16]],"left":6,"goal":32,"star":39},{"seals":"VYVPVP","a":[["A","PY"],["B","BP"],["C","BPB"],["E","bV"]],"o":[["PY",5],["BP",5],["BV",5],["BY",4],["BBP",6],["BBPP",14],["BPPY",14],["BBBPP",17]],"left":6,"goal":36,"star":43},{"seals":"VYVPVY","a":[["A","PY"],["B","BVP"],["C","BV"],["E","bY"]],"o":[["PY",4],["YY",4],["BBP",6],["BPV",7],["BVVY",14],["BBPY",13],["BPPVY",16],["PPVYY",14]],"left":6,"goal":32,"star":36},{"seals":"BYBYPP","a":[["A","VY"],["B","BV"],["C","VBV"],["E","yP"]],"o":[["VY",5],["BV",4],["BB",4],["BY",5],["VV",5],["BVV",7],["BVVVY",16],["PVVVY",17]],"left":6,"goal":33,"star":43},{"seals":"YBVYBY","a":[["A","bV"],["B","VY"],["C","VBB"],["E","PV"]],"o":[["PV",5],["VY",5],["BB",5],["BV",4],["BBV",7],["BBBVV",16],["BBPVY",18],["BBBBV",17]],"left":6,"goal":32,"star":42},{"seals":"BYPYYV","a":[["A","VVY"],["B","YP"],["C","pP"],["E","BV"]],"o":[["VV",5],["PY",5],["VY",4],["VVY",7],["BPPV",13],["BVYY",12],["PPVVY",15],["BVVVY",14]],"left":6,"goal":54,"star":60},{"seals":"YBBBPB","a":[["A","vV"],["B","BPB"],["C","YY"],["E","PY"]],"o":[["BV",6],["BB",4],["VV",6],["BPP",7],["BBP",6],["BYYY",12],["BBPPY",15],["BBPVV",13]],"left":6,"goal":46,"star":54},{"seals":"BVPYYY","a":[["A","VB"],["B","vY"],["C","PBY"],["E","BY"]],"o":[["BV",5],["BY",5],["VY",5],["BP",4],["BPY",6],["BBVY",16],["BPVV",15],["BBPVY",18]],"left":6,"goal":36,"star":46},{"seals":"BPBVPV","a":[["A","pB"],["B","YV"],["C","PBY"],["E","BV"]],"o":[["VY",4],["BP",4],["PP",4],["BY",5],["VV",5],["BPY",6],["BBPPY",18],["BBBPY",18]],"left":6,"goal":29,"star":39},{"seals":"VYYBYV","a":[["A","VP"],["B","pP"],["C","BP"],["E","YVV"]],"o":[["VV",6],["PV",6],["BV",5],["VVY",6],["BBPV",14],["PPPV",11],["PPVVY",14],["BPVVY",16]],"left":6,"goal":55,"star":59},{"seals":"YYPYYP","a":[["A","YBP"],["B","BP"],["C","bV"],["E","YV"]],"o":[["VY",4],["PV",5],["PY",5],["BPY",6],["BBVY",12],["BVVY",12],["BBBPY",13],["BPVYY",15]],"left":6,"goal":41,"star":46},{"seals":"PBPPVP","a":[["A","YP"],["B","bP"],["C","VVB"],["E","VB"]],"o":[["BP",5],["BV",5],["PY",4],["VY",4],["BVV",7],["BPPY",14],["BPVVY",17],["BBPVV",18]],"left":6,"goal":49,"star":58},{"seals":"YVPVYV","a":[["A","BY"],["B","pP"],["C","PBY"],["E","BV"]],"o":[["PP",5],["BV",4],["PV",4],["BY",5],["BPY",7],["BPPPY",18],["BPPVY",18],["BBPYY",17]],"left":6,"goal":34,"star":44},{"seals":"YPBPPV","a":[["A","YP"],["B","BYY"],["C","bP"],["E","VY"]],"o":[["VY",5],["PV",4],["PY",5],["BVY",6],["BPYY",13],["BPPY",12],["PVYY",12],["BPVY",14]],"left":6,"goal":53,"star":57},{"seals":"YBVYYP","a":[["A","yB"],["B","VP"],["C","BP"],["E","PPV"]],"o":[["PY",6],["PV",4],["BY",6],["BPVY",12],["BPPV",11],["PPPVV",15],["BPPVY",16],["BPPVV",14]],"left":6,"goal":50,"star":57},{"seals":"BVVBYY","a":[["A","PP"],["B","VV"],["C","BPY"],["E","vB"]],"o":[["VV",5],["BV",4],["PY",4],["PP",4],["PV",5],["BPY",7],["BVVV",15],["PVVV",16]],"left":6,"goal":37,"star":47}],[{"seals":"PVVYPV","a":[["A","pB"],["B","YV"],["C","VB"],["E","VYB"]],"o":[["BP",5],["VY",6],["BV",6],["PY",6],["VV",5],["BVVY",11],["PVYY",10],["BBPVY",14]],"left":7,"goal":56,"star":62},{"seals":"VVVVVP","a":[["A","BV"],["B","PP"],["C","BP"],["E","bVY"]],"o":[["BP",5],["BV",6],["PV",5],["PP",5],["YY",5],["BVY",8],["BPPVY",13],["BBBPV",13]],"left":7,"goal":35,"star":44},{"seals":"PYVBPB","a":[["A","YY"],["B","PBP"],["C","VY"],["E","vB"]],"o":[["VY",6],["BY",4],["BV",4],["PP",6],["BPP",6],["BVYY",13],["BPPVY",15],["BPPYY",16]],"left":7,"goal":48,"star":56},{"seals":"YVBVBY","a":[["A","YB"],["B","BP"],["C","vP"],["E","BBY"]],"o":[["PV",6],["BB",4],["VV",4],["BV",6],["BBY",6],["BBPY",11],["BBVY",14],["BBPVY",15]],"left":7,"goal":55,"star":61},{"seals":"BPBYVV","a":[["A","VB"],["B","PB"],["C","PY"],["E","bBB"]],"o":[["PY",6],["BP",6],["BB",6],["PP",5],["BBB",8],["BBVY",11],["BPPV",11],["BBBBP",14]],"left":7,"goal":42,"star":52},{"seals":"BYVVVB","a":[["A","PV"],["B","VV"],["C","yP"],["E","PBB"]],"o":[["PY",6],["VV",6],["PV",5],["YY",5],["BBP",8],["PPVV",11],["PVYY",11],["BBPVV",13]],"left":7,"goal":36,"star":46},{"seals":"VVPVBB","a":[["A","BP"],["B","vP"],["C","VPY"],["E","VY"]],"o":[["VV",5],["VY",4],["BV",4],["PVY",6],["BPPV",13],["BPVV",13],["BPVY",11],["PPVYY",13]],"left":7,"goal":51,"star":59},{"seals":"VBPVYP","a":[["A","bV"],["B","BVP"],["C","YV"],["E","VV"]],"o":[["PV",4],["VV",6],["BPV",6],["PVVY",13],["VVVY",13],["BVVV",11],["BBVVY",15],["BBPVV",14]],"left":7,"goal":43,"star":48},{"seals":"PVVBYB","a":[["A","BY"],["B","YP"],["C","PB"],["E","vVV"]],"o":[["BY",5],["PY",5],["PV",5],["BP",5],["VVV",7],["PVVVY",14],["BPVVY",12],["BPVVV",13]],"left":7,"goal":36,"star":45},{"seals":"YYYPYP","a":[["A","PY"],["B","PB"],["C","vV"],["E","VBY"]],"o":[["VV",6],["BP",5],["PY",6],["VY",6],["BB",6],["BVY",8],["PPVY",11],["BPVYY",14]],"left":7,"goal":40,"star":49},{"seals":"YPYBPV","a":[["A","PP"],["B","YYP"],["C","VP"],["E","yB"]],"o":[["PV",4],["YY",4],["BY",6],["BV",4],["BPYY",12],["BPPY",13],["BVYY",14],["PPPYY",16]],"left":7,"goal":56,"star":64},{"seals":"BVPBVY","a":[["A","YBV"],["B","pP"],["C","BB"],["E","PV"]],"o":[["YY",6],["BY",6],["PP",6],["BVY",8],["PPPV",12],["BPPP",13],["BBPPY",16],["BPPVY",13]],"left":7,"goal":46,"star":65},{"seals":"YYBPBY","a":[["A","VB"],["B","YB"],["C","vV"],["E","YYP"]],"o":[["BY",5],["BV",6],["VY",5],["YY",5],["BP",5],["PYY",8],["BVVV",12],["BPVYY",14]],"left":7,"goal":36,"star":46},{"seals":"VPYVPY","a":[["A","PB"],["B","VY"],["C","VP"],["E","vYB"]],"o":[["PV",5],["VY",5],["PP",6],["BP",6],["YY",6],["BVY",7],["PVYY",10],["BBPVY",13]],"left":7,"goal":38,"star":48},{"seals":"VPVPVV","a":[["A","VB"],["B","vY"],["C","YB"],["E","VPB"]],"o":[["BV",5],["VY",6],["BY",5],["VV",6],["PY",5],["VVVY",12],["BVVY",12],["BPVVY",12]],"left":7,"goal":43,"star":49},{"seals":"YVBVYY","a":[["A","vB"],["B","PP"],["C","YVY"],["E","VV"]],"o":[["BV",5],["VV",6],["VY",4],["VYY",7],["BVVY",13],["BPVV",13],["VVVYY",14],["PVVYY",16]],"left":7,"goal":43,"star":49},{"seals":"PYPPVB","a":[["A","pB"],["B","BV"],["C","BY"],["E","PBB"]],"o":[["BP",6],["BV",6],["PV",6],["BY",5],["VY",5],["BBP",7],["BBPY",11],["BPPV",10]],"left":7,"goal":42,"star":52},{"seals":"PBPPVV","a":[["A","pB"],["B","BY"],["C","BV"],["E","PPP"]],"o":[["BP",5],["BY",6],["BV",5],["BB",6],["PP",6],["BPPPY",14],["BPPVY",12],["PPPPP",14]],"left":7,"goal":34,"star":44},{"seals":"VPYYVP","a":[["A","BV"],["B","PY"],["C","bY"],["E","BBB"]],"o":[["BB",6],["PY",4],["BP",4],["BBB",6],["PPVY",12],["BBPV",11],["BBBVY",15],["BBBBY",14]],"left":7,"goal":47,"star":55},{"seals":"PBYYPV","a":[["A","BV"],["B","BP"],["C","yV"],["E","YBB"]],"o":[["BP",5],["BV",6],["BY",5],["VY",5],["PV",5],["BBY",7],["BBBV",11],["BBBPY",12]],"left":7,"goal":34,"star":44},{"seals":"VPVBVP","a":[["A","BB"],["B","vB"],["C","VV"],["E","YPY"]],"o":[["BB",6],["BV",6],["VV",5],["PV",6],["PYY",7],["BBBV",10],["BBPYY",13],["BPVYY",14]],"left":7,"goal":43,"star":49},{"seals":"PVBYVY","a":[["A","YV"],["B","YP"],["C","PBV"],["E","vB"]],"o":[["YY",5],["PY",6],["VY",6],["VVYY",12],["PVYY",14],["BVVY",14],["BBPVV",16],["BPVVV",14]],"left":7,"goal":53,"star":61},{"seals":"BPPVYB","a":[["A","yP"],["B","YB"],["C","PYV"],["E","BB"]],"o":[["BB",4],["PV",6],["BV",6],["PVY",6],["BPYY",12],["BPVY",12],["BBPVY",16],["PPVYY",14]],"left":7,"goal":55,"star":60},{"seals":"BBYYVP","a":[["A","yY"],["B","BB"],["C","BV"],["E","PYP"]],"o":[["YY",5],["BB",6],["BV",5],["PY",6],["PV",6],["PPY",7],["BBBV",11],["BPYY",11]],"left":7,"goal":35,"star":45}],[{"seals":"YBYVVY","a":[["A","PYB"],["B","VB"],["C","BB"],["E","pY"]],"o":[["PY",5],["BV",4],["BB",5],["PV",4],["BP",4],["BPY",6],["BBBPY",17],["BBPPY",18]],"left":7,"goal":34,"star":44},{"seals":"BYYBPP","a":[["A","BVP"],["B","BB"],["C","vP"],["E","YB"]],"o":[["BB",4],["PV",4],["VY",4],["YY",4],["BPV",6],["BBBY",16],["BVVY",14],["BBBB",14]],"left":7,"goal":47,"star":56},{"seals":"VVPBVP","a":[["A","PVY"],["B","YP"],["C","BP"],["E","bY"]],"o":[["PY",4],["BY",4],["VY",5],["BV",4],["BP",5],["PVY",6],["BPYY",14],["BPPYY",16]],"left":7,"goal":34,"star":44},{"seals":"YYYBYV","a":[["A","BV"],["B","VP"],["C","BY"],["E","yVP"]],"o":[["BB",6],["BY",5],["PV",4],["BP",4],["PVVV",14],["BPVV",14],["BPYYY",15],["PVVYY",15]],"left":7,"goal":50,"star":56},{"seals":"YVPPPY","a":[["A","YBY"],["B","bB"],["C","BV"],["E","BP"]],"o":[["PP",6],["PY",4],["BP",4],["BV",6],["BBBY",11],["BBPV",12],["BBBP",11],["BBBVY",16]],"left":7,"goal":39,"star":45},{"seals":"BYYPYB","a":[["A","VYY"],["B","BP"],["C","BV"],["E","yB"]],"o":[["BP",4],["BV",4],["BB",5],["BY",4],["VYY",7],["BBPV",14],["BBVY",16],["PVVYY",17]],"left":7,"goal":62,"star":68},{"seals":"VYVYVV","a":[["A","yVV"],["B","VV"],["C","PB"],["E","YV"]],"o":[["VY",4],["BP",5],["VV",5],["PY",4],["VVY",7],["BVYY",14],["BPVVY",18],["PVVYY",16]],"left":7,"goal":31,"star":41},{"seals":"PVVPPV","a":[["A","VBP"],["B","pB"],["C","BY"],["E","VB"]],"o":[["BV",4],["BY",4],["BP",5],["PV",4],["VV",5],["BVVY",15],["BBPVY",17],["BBPPV",17]],"left":7,"goal":56,"star":62},{"seals":"PYBVBP","a":[["A","YPY"],["B","pV"],["C","YB"],["E","BP"]],"o":[["PV",5],["BY",5],["PP",4],["YY",5],["PYY",6],["BPYYY",18],["BPPVY",17],["PYYYY",18]],"left":7,"goal":28,"star":38},{"seals":"BYPVVV","a":[["A","VBB"],["B","pP"],["C","PB"],["E","VY"]],"o":[["BP",5],["VY",5],["PV",5],["VV",5],["BBV",6],["BPPP",14],["BPVV",15],["BBPVV",18]],"left":7,"goal":56,"star":66},{"seals":"BBVBVY","a":[["A","YP"],["B","vVB"],["C","PP"],["E","YV"]],"o":[["BP",6],["PY",4],["BV",4],["PV",5],["PP",6],["PVVY",12],["BVVVY",15],["BPPVY",14]],"left":7,"goal":57,"star":65},{"seals":"YVBPPV","a":[["A","BBV"],["B","pY"],["C","BY"],["E","YV"]],"o":[["VY",6],["PV",5],["PY",5],["BBVY",13],["BPVYY",13],["BBVVY",13],["BBPYY",16],["BBPVY",15]],"left":7,"goal":45,"star":53},{"seals":"PBVYYY","a":[["A","vBY"],["B","YV"],["C","PY"],["E","PP"]],"o":[["PP",4],["VY",4],["PY",5],["BP",4],["YY",5],["BVY",6],["BPPP",16],["BPPVY",16]],"left":7,"goal":34,"star":44},{"seals":"BPYBYY","a":[["A","YBP"],["B","VY"],["C","BB"],["E","pP"]],"o":[["VY",4],["PP",4],["BV",5],["BP",4],["BPY",7],["BBVY",14],["BBPP",15],["BBVYY",17]],"left":7,"goal":41,"star":51},{"seals":"VPPPYB","a":[["A","bY"],["B","BB"],["C","VPP"],["E","BV"]],"o":[["BV",6],["PV",5],["BP",6],["PP",6],["PPV",8],["BBBY",14],["BPPVV",15],["BBPPV",14]],"left":7,"goal":58,"star":66},{"seals":"PPPBYP","a":[["A","bV"],["B","BY"],["C","YPV"],["E","PB"]],"o":[["PV",6],["PY",6],["BP",5],["PP",5],["BY",4],["BVVY",13],["BBPPY",15],["BPPVY",16]],"left":7,"goal":57,"star":65},{"seals":"PPPYBY","a":[["A","BYB"],["B","YY"],["C","bV"],["E","BP"]],"o":[["BP",4],["BV",4],["YY",5],["BB",5],["BBY",7],["BBPP",15],["BBBVY",17],["BBPYY",17]],"left":7,"goal":28,"star":38},{"seals":"YBVVVP","a":[["A","BVY"],["B","vV"],["C","YY"],["E","PV"]],"o":[["VV",4],["PV",4],["VY",4],["BY",4],["BVY",6],["VVYY",15],["BPVY",15],["BBVYY",18]],"left":7,"goal":45,"star":55},{"seals":"BVPYYP","a":[["A","vBV"],["B","PP"],["C","YY"],["E","YP"]],"o":[["PV",5],["PY",4],["BY",4],["BVV",6],["PPYY",12],["BPVV",14],["BPVVY",15],["BPPVY",16]],"left":7,"goal":42,"star":50},{"seals":"PYBBBY","a":[["A","BB"],["B","PYP"],["C","pB"],["E","VB"]],"o":[["BY",6],["BB",4],["PY",5],["BP",6],["BPY",7],["BPPV",11],["BBPPY",16],["BPPVY",16]],"left":7,"goal":60,"star":65},{"seals":"VBVYVY","a":[["A","BVB"],["B","VV"],["C","YV"],["E","pP"]],"o":[["PP",5],["VY",4],["VV",4],["BV",5],["PV",4],["VVVY",15],["BPPV",14],["VVVV",16]],"left":7,"goal":25,"star":35},{"seals":"YYBBBP","a":[["A","VVV"],["B","BY"],["C","PP"],["E","yP"]],"o":[["PY",4],["PP",5],["BY",5],["BV",4],["BP",5],["VVV",6],["BPPY",16],["PPVY",15]],"left":7,"goal":40,"star":50},{"seals":"BVPBVP","a":[["A","PB"],["B","VPB"],["C","bB"],["E","YV"]],"o":[["BB",6],["BP",6],["BBVY",11],["BBBY",14],["BPVY",12],["BBPPV",13],["BBBPV",13],["BPVVY",14]],"left":7,"goal":44,"star":48},{"seals":"YPBVBB","a":[["A","YYV"],["B","yB"],["C","BB"],["E","BP"]],"o":[["BP",4],["PV",5],["BV",6],["VYY",7],["BBBV",12],["BBPV",13],["BBBP",11],["BPVYY",15]],"left":7,"goal":29,"star":50}],[{"seals":"YYVVBV","a":[["A","PB"],["B","vVV"],["C","VY"],["E","PY"]],"o":[["VY",6],["PY",5],["BP",6],["VV",5],["BY",5],["BV",6],["BPPY",10],["PVVVV",12]],"left":7,"goal":50,"star":54},{"seals":"YBPYPV","a":[["A","VP"],["B","YPY"],["C","yP"],["E","BV"]],"o":[["PV",6],["PY",5],["VY",5],["BP",5],["BY",6],["PYY",7],["BPPV",10],["PPYYY",14]],"left":7,"goal":42,"star":50},{"seals":"YYPYBB","a":[["A","YP"],["B","bPV"],["C","VP"],["E","YB"]],"o":[["BY",6],["PV",5],["BP",6],["PY",6],["BPV",8],["PPVY",10],["BPVY",11],["BPPYY",13]],"left":7,"goal":42,"star":50},{"seals":"VPPVYP","a":[["A","YY"],["B","bV"],["C","PY"],["E","VBV"]],"o":[["VV",5],["PP",5],["PV",5],["PY",5],["BVV",8],["BYYY",14],["BPVVV",16],["BPVVY",16]],"left":7,"goal":54,"star":58},{"seals":"YYYPPB","a":[["A","BB"],["B","pY"],["C","PVP"],["E","PV"]],"o":[["BP",5],["BB",6],["PPV",7],["PPVY",12],["BBBY",11],["BPPY",14],["BBPY",13],["PPPVV",14]],"left":7,"goal":51,"star":55},{"seals":"PPYYBP","a":[["A","VV"],["B","PYB"],["C","YP"],["E","yV"]],"o":[["PY",6],["VY",5],["BY",5],["PV",5],["BPY",8],["BPVYY",14],["BPVVV",12],["BPVVY",12]],"left":7,"goal":34,"star":42},{"seals":"VBPBYV","a":[["A","PV"],["B","YPV"],["C","BY"],["E","yP"]],"o":[["BY",6],["PY",5],["PV",6],["YY",6],["PVY",8],["PPVY",10],["BPVY",12],["BPYY",10]],"left":7,"goal":49,"star":57},{"seals":"VPVVPP","a":[["A","BVY"],["B","vB"],["C","BP"],["E","PV"]],"o":[["PP",4],["PV",4],["BP",4],["BBPV",14],["BPPV",11],["BPVY",14],["BPVYY",13],["BPVVY",14]],"left":7,"goal":46,"star":51},{"seals":"BVPVYV","a":[["A","PBB"],["B","bY"],["C","VV"],["E","BV"]],"o":[["PV",5],["VY",5],["BY",5],["VV",4],["BBP",8],["VVVY",11],["BBVV",11],["BBBPY",16]],"left":7,"goal":46,"star":55},{"seals":"VBVBBY","a":[["A","YP"],["B","YYY"],["C","vV"],["E","PB"]],"o":[["PY",6],["VV",5],["BP",6],["BV",6],["YYY",7],["PVVY",11],["BVVV",12],["PPYYY",14]],"left":7,"goal":38,"star":46},{"seals":"BBVBVV","a":[["A","bV"],["B","YYP"],["C","PP"],["E","BP"]],"o":[["BV",5],["PP",5],["BP",5],["PV",5],["PYY",7],["BPPV",11],["BBVV",10],["BPPVY",12]],"left":7,"goal":51,"star":59},{"seals":"VVBYVY","a":[["A","BB"],["B","YVB"],["C","VY"],["E","vP"]],"o":[["BY",5],["BB",4],["BPY",6],["BVY",8],["VVVY",11],["BBVY",11],["PVYY",12],["PVVY",11]],"left":7,"goal":42,"star":50},{"seals":"YYBBVP","a":[["A","BVB"],["B","vY"],["C","VV"],["E","YP"]],"o":[["BP",4],["VY",4],["BBV",7],["VVVV",12],["BBYY",11],["BVVY",12],["BVVVY",15],["BBPVV",13]],"left":7,"goal":38,"star":49},{"seals":"PBVBYV","a":[["A","vY"],["B","PPB"],["C","YB"],["E","BV"]],"o":[["BV",6],["VY",6],["BY",5],["PV",6],["BB",6],["BPP",8],["BPVY",10],["BBPPY",14]],"left":7,"goal":42,"star":50},{"seals":"PVBPVB","a":[["A","PP"],["B","yPP"],["C","VV"],["E","YB"]],"o":[["BY",5],["PP",5],["VV",6],["BP",5],["PV",6],["PPY",8],["PPVV",11],["BPPPY",14]],"left":7,"goal":48,"star":56},{"seals":"PVPBPV","a":[["A","BP"],["B","BY"],["C","BV"],["E","yVB"]],"o":[["VY",6],["BY",6],["BVY",6],["BBPV",11],["PVVY",11],["BBYY",12],["BBPY",14],["BBVYY",13]],"left":7,"goal":43,"star":51},{"seals":"VVBVBB","a":[["A","BP"],["B","YYB"],["C","VY"],["E","vV"]],"o":[["VV",5],["BP",5],["VY",5],["BY",6],["BB",6],["PVVV",12],["BPPV",10],["BVVYY",14]],"left":7,"goal":56,"star":60},{"seals":"BPPPVP","a":[["A","YV"],["B","PVV"],["C","BV"],["E","pP"]],"o":[["VY",6],["PP",5],["BP",5],["VV",5],["PVV",7],["PPVV",12],["PVVY",11],["BPVVV",14]],"left":7,"goal":33,"star":41},{"seals":"BYVVBP","a":[["A","PB"],["B","BY"],["C","BVY"],["E","pP"]],"o":[["PY",4],["PP",4],["PV",5],["BY",6],["BPPY",14],["BBPVY",16],["PPVYY",15],["BPPVY",15]],"left":7,"goal":57,"star":65},{"seals":"PYBPVP","a":[["A","BP"],["B","VBP"],["C","vY"],["E","BY"]],"o":[["VY",5],["BY",5],["PY",4],["PP",4],["BBBV",12],["VVYY",14],["BBPPV",15],["BPPVV",13]],"left":7,"goal":54,"star":59},{"seals":"YYPVYB","a":[["A","bY"],["B","PBY"],["C","YY"],["E","BV"]],"o":[["BV",6],["YY",5],["PY",6],["BY",6],["BPY",7],["BYYY",10],["YYYY",12],["BBPVY",12]],"left":7,"goal":54,"star":61},{"seals":"PVPVPY","a":[["A","VY"],["B","PBP"],["C","vV"],["E","YP"]],"o":[["PY",6],["VY",5],["PV",5],["PP",6],["BP",6],["BPP",8],["VVVY",12],["BPVY",10]],"left":7,"goal":50,"star":54},{"seals":"BVYPYP","a":[["A","YV"],["B","BVY"],["C","pV"],["E","YP"]],"o":[["VY",6],["PY",5],["VV",5],["BP",6],["BVY",7],["PPVY",12],["BPVYY",12],["BPVVY",14]],"left":7,"goal":46,"star":50},{"seals":"PBBPBB","a":[["A","YY"],["B","pB"],["C","VYP"],["E","YP"]],"o":[["PP",5],["PV",6],["BB",4],["BP",5],["PVY",8],["BPYY",14],["BPVY",12],["PPVYY",15]],"left":7,"goal":63,"star":71}],[{"seals":"BVVPPP","a":[["A","VY"],["B","bP"],["C","PPB"],["E","PY"]],"o":[["PY",4],["BP",5],["PV",4],["VY",4],["BPP",6],["BPPY",15],["BBPPP",18],["BPPPY",16]],"left":7,"ex":"PY","goal":60,"star":64},{"seals":"PVBBPP","a":[["A","yB"],["B","YV"],["C","PVY"],["E","PB"]],"o":[["PV",4],["VY",4],["PY",6],["BV",6],["BY",6],["BBPP",11],["BBVY",13],["BVYY",13]],"left":7,"ex":"VY","goal":47,"star":51},{"seals":"PBPYBY","a":[["A","PP"],["B","vY"],["C","VPB"],["E","PB"]],"o":[["PP",4],["VY",4],["PV",5],["BV",4],["BY",5],["BPV",6],["BPPPV",18],["BPPVV",16]],"left":7,"ex":"BP","goal":39,"star":47},{"seals":"PYPBVV","a":[["A","VB"],["B","yV"],["C","VPV"],["E","PP"]],"o":[["VY",5],["PP",4],["VV",5],["BV",4],["PV",5],["PVV",7],["PVVY",14],["PVVVY",16]],"left":7,"ex":"VY","goal":59,"star":67},{"seals":"PPPVPV","a":[["A","pV"],["B","PBY"],["C","YP"],["E","BP"]],"o":[["VY",6],["PY",4],["BP",4],["PV",4],["BPPP",13],["BPPY",13],["BPVY",13],["BPPVY",16]],"left":7,"ex":"PV","goal":61,"star":65},{"seals":"PVBVBY","a":[["A","PB"],["B","yB"],["C","VVY"],["E","YY"]],"o":[["BP",4],["BY",5],["YY",4],["PY",5],["VV",4],["BPYY",14],["BBYY",16],["VVYYY",17]],"left":7,"ex":"BY","goal":55,"star":59},{"seals":"BBYYYY","a":[["A","yB"],["B","BV"],["C","PPP"],["E","BP"]],"o":[["BP",4],["BV",4],["YY",5],["BY",5],["VY",4],["PPP",7],["BPVY",15],["BPPPV",16]],"left":7,"ex":"BP","goal":38,"star":46},{"seals":"PYPPPP","a":[["A","YY"],["B","BVY"],["C","VP"],["E","yV"]],"o":[["PV",5],["YY",5],["PY",6],["VVVY",14],["PVVY",14],["PVYY",13],["BVVYY",16],["BPVVY",14]],"left":7,"ex":"VY","goal":52,"star":57},{"seals":"VVPPPP","a":[["A","YY"],["B","PBP"],["C","pY"],["E","VB"]],"o":[["PY",6],["PV",5],["VY",4],["YY",5],["BPY",8],["BPPV",12],["BPVY",13],["BPVYY",16]],"left":7,"ex":"YY","goal":51,"star":59},{"seals":"BYVYVV","a":[["A","YY"],["B","VY"],["C","PPB"],["E","yB"]],"o":[["VY",5],["YY",4],["PY",4],["BV",4],["BPP",7],["BVYY",16],["VYYY",14],["BPPVY",16]],"left":7,"ex":"BY","goal":60,"star":64},{"seals":"PVVVYB","a":[["A","BY"],["B","PV"],["C","YPY"],["E","vV"]],"o":[["VV",4],["BY",5],["PV",4],["PP",5],["VY",5],["BP",4],["PVVV",15],["PPVVY",17]],"left":7,"ex":"BY","goal":38,"star":46},{"seals":"PYVVVV","a":[["A","BYV"],["B","vB"],["C","BB"],["E","VP"]],"o":[["VY",6],["PV",4],["VV",5],["BV",6],["BPVY",12],["BPVV",13],["BBBVV",15],["BPVVY",15]],"left":7,"ex":"PV","goal":50,"star":58},{"seals":"YBVYBB","a":[["A","bY"],["B","VY"],["C","PBB"],["E","BV"]],"o":[["PY",5],["VY",4],["BBP",8],["BVYY",13],["BBVY",12],["BBBPV",13],["BBPVY",13],["BBPVV",16]],"left":7,"ex":"VY","goal":51,"star":58},{"seals":"BBYYPY","a":[["A","BY"],["B","pY"],["C","PPB"],["E","VV"]],"o":[["VV",5],["PY",4],["BP",5],["VY",5],["BPP",7],["BVVY",14],["PPPVV",16],["BBPPP",17]],"left":7,"ex":"PY","goal":43,"star":51},{"seals":"YPBBYY","a":[["A","PB"],["B","VY"],["C","PYB"],["E","pV"]],"o":[["PV",5],["VY",4],["PY",4],["BP",4],["BB",4],["BPY",6],["PVVY",15],["PPVY",16]],"left":7,"ex":"PV","goal":36,"star":44},{"seals":"YBBBVB","a":[["A","VBB"],["B","BY"],["C","VY"],["E","vP"]],"o":[["BV",5],["PY",5],["BY",6],["BBV",7],["BVVY",11],["BVYY",14],["BPVY",14],["PVVY",11]],"left":7,"ex":"VY","goal":53,"star":57},{"seals":"PBYYYP","a":[["A","YY"],["B","VPP"],["C","vP"],["E","BV"]],"o":[["PY",6],["YY",5],["PP",6],["BV",5],["BPV",8],["PPVV",14],["BBPP",13],["BPVY",12]],"left":7,"ex":"PV","goal":55,"star":63},{"seals":"VPVYPP","a":[["A","bB"],["B","YP"],["C","VYY"],["E","VV"]],"o":[["PY",5],["BB",4],["VV",4],["PV",4],["VYY",7],["PVVY",15],["BVVYY",18],["VVVYY",18]],"left":7,"ex":"PY","goal":46,"star":54},{"seals":"PBVPVP","a":[["A","YB"],["B","BP"],["C","BVP"],["E","pP"]],"o":[["BP",4],["BY",5],["PP",4],["BB",5],["VY",4],["PY",5],["BPPY",16],["BPVY",14]],"left":7,"ex":"PP","goal":43,"star":51},{"seals":"BYVPVV","a":[["A","pPV"],["B","PY"],["C","VB"],["E","VP"]],"o":[["VV",4],["PV",6],["PPV",6],["BVVY",11],["BVVV",11],["PPVV",11],["PPPPV",16],["PPPVY",16]],"left":7,"ex":"PV","goal":51,"star":56},{"seals":"PYBPYY","a":[["A","yB"],["B","YY"],["C","PV"],["E","PVP"]],"o":[["PP",5],["YY",4],["PPV",7],["PYYY",11],["PVVY",12],["VYYY",11],["PPPVV",16],["PPVYY",13]],"left":7,"ex":"YY","goal":36,"star":50},{"seals":"PVYBYB","a":[["A","BY"],["B","pP"],["C","YYB"],["E","VB"]],"o":[["BV",5],["PP",4],["BY",5],["VY",5],["BYY",6],["BPPV",16],["BBPVY",18],["BBVYY",17]],"left":7,"ex":"PP","goal":41,"star":49},{"seals":"PPYVYY","a":[["A","vB"],["B","PV"],["C","VYB"],["E","PY"]],"o":[["PY",4],["PV",5],["VY",5],["BV",4],["BP",5],["BVY",6],["PPVY",14],["BBVYY",18]],"left":7,"ex":"PY","goal":54,"star":62},{"seals":"VPYBPP","a":[["A","PY"],["B","VP"],["C","yBP"],["E","VB"]],"o":[["BV",5],["PY",4],["PP",4],["VV",5],["BPY",7],["PPPV",14],["BVVY",15],["BPPVY",17]],"left":7,"ex":"PV","goal":60,"star":64}],[{"seals":"YPPBYP","a":[["A","YB"],["B","PV"],["C","VB"],["E","pYY"]],"o":[["BY",6],["PV",5],["BV",5],["YY",5],["BP",6],["BBPV",10],["PPVYY",13],["BPVYY",13]],"left":7,"ex":"BV","goal":45,"star":51},{"seals":"YVBPBB","a":[["A","pY"],["B","PP"],["C","YV"],["E","BYY"]],"o":[["BP",5],["VY",6],["BB",5],["BV",6],["BY",4],["BYY",6],["PPPY",13],["BPVYY",16]],"left":7,"ex":"PY","goal":60,"star":64},{"seals":"PYVPYB","a":[["A","BB"],["B","BP"],["C","yV"],["E","YYB"]],"o":[["BB",6],["BP",5],["VY",5],["BY",5],["YY",6],["BYY",8],["BPVY",10],["BBPY",11]],"left":7,"ex":"BB","goal":56,"star":64},{"seals":"PYBBBP","a":[["A","YV"],["B","pY"],["C","PB"],["E","BYV"]],"o":[["VY",6],["PY",5],["BB",5],["PV",6],["BVY",8],["BPVYY",12],["BBPYY",13],["BBVYY",12]],"left":7,"ex":"BP","goal":37,"star":45},{"seals":"VBVPYY","a":[["A","BB"],["B","yP"],["C","VYY"],["E","YY"]],"o":[["PP",6],["PY",4],["VYY",8],["BBYY",12],["BBPY",14],["VYYYY",16],["BBVYY",15],["PVYYY",14]],"left":7,"ex":"BB","goal":41,"star":48},{"seals":"YVBYYY","a":[["A","pVV"],["B","BB"],["C","VB"],["E","YB"]],"o":[["BY",5],["VY",5],["YY",5],["BV",5],["BVVY",11],["BBBPV",13],["BPVVY",15],["BBPVV",15]],"left":7,"ex":"BY","goal":60,"star":65},{"seals":"BVBPPB","a":[["A","bP"],["B","BV"],["C","YB"],["E","PBP"]],"o":[["BP",6],["BV",6],["BY",6],["PV",6],["PY",5],["BPP",7],["BBBV",10],["BBPPV",13]],"left":7,"ex":"BV","goal":50,"star":58},{"seals":"YYBPVV","a":[["A","PV"],["B","bB"],["C","BP"],["E","YBV"]],"o":[["BP",6],["BB",6],["PV",6],["VY",5],["BV",5],["BVY",8],["BBBVY",14],["BPVVY",13]],"left":7,"ex":"PV","goal":52,"star":60},{"seals":"PYBVPB","a":[["A","BV"],["B","BY"],["C","PVY"],["E","pB"]],"o":[["BV",6],["VY",4],["BY",4],["BBYY",14],["BBPV",13],["BPPVV",13],["BBPVY",15],["BPPVY",15]],"left":7,"ex":"BY","goal":46,"star":54},{"seals":"BBPBYV","a":[["A","VBV"],["B","BY"],["C","YP"],["E","vY"]],"o":[["BY",6],["PV",5],["BV",6],["BB",5],["VY",6],["PVVY",13],["BBVYY",15],["BPVVY",14]],"left":7,"ex":"VY","goal":63,"star":67},{"seals":"BYPPVP","a":[["A","YP"],["B","VV"],["C","yY"],["E","BVV"]],"o":[["YY",6],["VV",6],["VY",6],["PV",5],["BVV",7],["VVVY",12],["VYYY",11],["BPVVY",14]],"left":7,"ex":"VV","goal":50,"star":54},{"seals":"VVBBBV","a":[["A","PV"],["B","bP"],["C","BV"],["E","VYV"]],"o":[["PV",6],["BP",5],["BV",5],["VV",6],["VVY",8],["BPVY",11],["BPPV",11],["PVVVY",12]],"left":7,"ex":"BP","goal":43,"star":51},{"seals":"YPBBPV","a":[["A","yB"],["B","YP"],["C","VY"],["E","YPB"]],"o":[["VY",5],["PY",6],["BY",5],["BP",5],["PV",5],["BPY",7],["BVYY",11],["PYYY",10]],"left":7,"ex":"BY","goal":60,"star":64},{"seals":"VVYYYP","a":[["A","BY"],["B","bPP"],["C","PP"],["E","VY"]],"o":[["BP",5],["BY",5],["BV",5],["BPP",6],["PPPY",14],["BPVV",11],["BPPY",13],["BPPPY",14]],"left":7,"ex":"BY","goal":49,"star":57},{"seals":"YPVBBY","a":[["A","YB"],["B","BP"],["C","bB"],["E","VBV"]],"o":[["BB",6],["BY",5],["BP",5],["PV",6],["VY",6],["BV",6],["BBBP",12],["BBVVY",14]],"left":7,"ex":"BY","goal":65,"star":69},{"seals":"YVPBPP","a":[["A","YY"],["B","PP"],["C","VB"],["E","vVB"]],"o":[["BV",6],["YY",5],["BP",5],["PP",5],["PY",6],["BVV",7],["BVYY",12],["BPYY",11]],"left":7,"ex":"YY","goal":53,"star":58},{"seals":"YVYPYY","a":[["A","BY"],["B","BV"],["C","pY"],["E","VBB"]],"o":[["BP",4],["PY",6],["PP",5],["BV",6],["BVYY",11],["BBVY",12],["BBYY",12],["BBBPV",15]],"left":7,"ex":"BV","goal":44,"star":52},{"seals":"VVBYYY","a":[["A","VVY"],["B","YY"],["C","pB"],["E","BB"]],"o":[["VY",6],["YY",4],["VVY",6],["BBBY",13],["VYYY",14],["BPYY",13],["BVVYY",16],["PVYYY",15]],"left":7,"ex":"YY","goal":37,"star":56},{"seals":"BBYBBP","a":[["A","vP"],["B","YB"],["C","BV"],["E","YPY"]],"o":[["PV",5],["BY",6],["BP",6],["BV",5],["PYY",8],["BBVY",10],["PPVYY",14],["BPVYY",12]],"left":7,"ex":"BY","goal":54,"star":62},{"seals":"VVPVPY","a":[["A","BP"],["B","VY"],["C","pY"],["E","PVP"]],"o":[["BP",5],["VY",5],["PY",5],["PV",6],["BV",6],["PPV",8],["BPPPV",14],["PPVVY",12]],"left":7,"ex":"PY","goal":48,"star":56},{"seals":"VPVBPV","a":[["A","BY"],["B","YY"],["C","bYB"],["E","PV"]],"o":[["BV",4],["BY",6],["PV",6],["BYYY",11],["BPYY",12],["BPVY",12],["BBPVY",14],["BPVYY",16]],"left":7,"ex":"PV","goal":47,"star":55},{"seals":"PVYYPP","a":[["A","BY"],["B","VB"],["C","pP"],["E","VBP"]],"o":[["BY",5],["BV",6],["PP",5],["VY",6],["BPV",7],["BPPV",10],["BPVY",11],["BBPVY",14]],"left":7,"ex":"BY","goal":46,"star":54},{"seals":"VPBBPB","a":[["A","vY"],["B","YP"],["C","BB"],["E","PPY"]],"o":[["VY",6],["PY",5],["BP",5],["BB",6],["PPY",8],["BBPY",11],["BVYY",10],["BBBP",10]],"left":7,"ex":"BB","goal":46,"star":54},{"seals":"VBPPYY","a":[["A","bYP"],["B","BB"],["C","YB"],["E","YV"]],"o":[["BY",4],["YY",5],["BB",6],["BV",5],["PYY",7],["BBVY",12],["BVYY",12],["BBPYY",13]],"left":7,"ex":"VY","goal":60,"star":65}]];
+// The glasshouse. Artwork is drawn once, with local SVG references for recurring details.
+const $=id=>document.getElementById(id),game=$('game'),board=$('board'),fx=$('fx');
+const dark='#462438',plum='#632d42',paper='#fff2d3',gold='#ffd270',mint='#d8f6c2',green='#184c41',tan='#dbaf79',rust='#ae4b35';
+const fill={P:'#ff839c',B:'#69bdff',Y:'#ffcd41',V:'#cc96fa'},edge={P:'#ae2649',B:'#15568e',Y:'#a4590a',V:'#763e9b'};
+const text=(x,y,v,size=20,c=dark,a='start',cls='',extra='')=>`<text x="${x}" y="${y}" fill="${c}" class="${cls}" style="font-size:${size}px" text-anchor="${a}" ${extra}>${v}</text>`;
+const center=(x,y,v,size=20,c=dark,cls='')=>text(x,y,v,size,c,'middle',cls);
+const label=(x,y,v,size=15,c=dark,a='start')=>text(x,y,v,size,c,a,'cap');
+const box=(x,y,w,h,r,f,s='none',sw=1,ex='')=>`<rect x="${x}" y="${y}" rx="${r}" width="${w}" height="${h}" fill="${f}" stroke="${s}" stroke-width="${sw}" ${ex}/>`;
+const dot=(x,y,r,f,s='none',sw=1,ex='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}" ${ex}/>`;
+const oval=(x,y,rx,ry,f,ex='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${ex}/>`;
+const path=(d,f,s='none',w=1,ex='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const line=(d,c,w,ex='')=>path(d,'none',c,w,ex);
+const group=(xy,v,ex='')=>`<g transform="${xy}" ${ex}>${v}</g>`;
+const at=(x,y,v,scale=1,angle=0)=>group(`translate(${x} ${y}) scale(${scale}) rotate(${angle})`,v);
+const use=(id,x,y,r=1,rot=0)=>`<use href="#${id}" transform="translate(${x} ${y}) rotate(${rot}) scale(${r})"/>`;
+function gradient(id,v,horizontal=false){
+ let g=horizontal===2?'radialGradient':'linearGradient';
+ return `<${g} id="${id}" ${horizontal===2?'':horizontal?'':'x2="0" y2="1"'}>`+v.map((f,i)=>`<stop offset="${i/(v.length-1)}" stop-color="${f}"/>`).join('')+`</${g}>`
+}
+const repeated=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const sparkle=(x,y,size=1,c=paper)=>at(x,y,path('M0 -14 Q2 -2 11 0 Q2 2 0 14 Q-2 2 -11 0 Q-2 -2 0 -14',c),size);
+const bloom=(c,x,y,r=38,a=0,anim='')=>`<g transform="translate(${x} ${y})"><g ${anim}>${use('flower'+c.toUpperCase(),0,0,r/46,a)}</g></g>`;
+function bouquet(v,x,y,r=16,gap=34){return [...v].map((c,i)=>bloom(c,x+gap*i,y,r)).join('')}
+function makeArt(){
+ let z=gradient('sky',['#f4ac7c','#ffe4a1','#fff1bc','#efa578'])+gradient('sink',['#f8b078','#be6652','#92433f'])+gradient('pot',['#246255','#56afa0','#93d6af','#4c9c82','#155549'],1)+gradient('jade',['#7da65b','#3d8052','#1f5743'])+gradient('forest',['#518755','#24624a','#173f3f'])+gradient('coin',['#ffe69a','#f9be56','#e39539'])+gradient('tag',['#fff9e3','#ffe7bd'])+gradient('header',['#542c3b','#3a1e32'])+gradient('wood',['#783d3a','#b96246','#904637'])+gradient('shade',['#ffeac6','#fff7e2','#fedfa7'],1);
+ for(let c of COLORS){
+  let [n,petal]={
+   P:[5,'M0 4 C-12 -7 -34 -19 -24 -37 Q-15 -51 0 -42 Q17 -51 23 -35 C32 -15 11 -7 0 4'],
+   B:[6,'M0 3 Q-26 -17 -10 -33 L0 -47 12 -34 Q25 -15 0 3'],
+   Y:[11,'M0 3 C-5 -8 -16 -41 0 -46 C17 -42 5 -7 0 3'],
+   V:[4,'M0 2 Q-21 -3 -27 -24 Q-28 -38 -16 -38 Q-9 -51 0 -40 Q10 -52 18 -37 Q32 -34 24 -20 Q19 -4 0 2']
+  }[c],pale={P:'#ffc5c4',B:'#c3f4ff',Y:'#ffef95',V:'#f4d2ff'}[c];
+  z+=gradient('p'+c,[pale,fill[c],edge[c]]);
+  let art='';
+  for(let i=0;i<n;i++){
+   art+=group('rotate('+(i*360/n)+')',path(petal,'url(#p'+c+')',edge[c],1.9)+line(c==='Y'?'M-3 -36 Q-6 -26 -2 -17':'M-9 -32 Q-15 -23 -6 -15',pale,2.8,'opacity=".85"')+line('M0 -9 Q3 -15 2 -27',edge[c],1.4,'opacity=".43"'))
+  }
+  let y=c==='Y';
+  art+=dot(0,0,y?17:13,y?'#954020':'#fff4c2',edge[c],1.8)+repeated(y?12:8,i=>group('rotate('+i*(y?30:45)+')',dot(0,y?-13:-11,y?2:2.7,y?gold:'#ee8a38')))+dot(0,0,y?9:7,y?'#67312c':'#ffbc32')+dot(-2,-3,2.8,paper);
+  z+=`<g id="flower${c}">${art}</g>`
+ }
+ z+='<g id="leaf">'+path('M0 0 Q-8 -47 71 -52 C58 -39 57 6 0 0','url(#jade)','#325d40',1.5)+line('M1 0 Q19 -19 61 -46 M20 -17 L20 -30 M31 -26 L44 -25 M39 -32 L41 -42','#b1c776',1.7)+'</g>';
+ z+='<g id="blade">'+path('M0 0 Q33 -84 111 -55 Q41 -58 0 0','url(#forest)','#2d5743',1)+line('M1 -1 Q39 -62 98 -56','#97ba68',1.6)+'</g>';
+ z+='<g id="bee">'+oval(-6,-10,7,10,'#fffee8','stroke="#824a43" stroke-width="2"')+oval(5,-10,7,11,'#fffee8','stroke="#824a43" stroke-width="2"')+oval(0,0,16,11,gold,'stroke="#482d30" stroke-width="3"')+line('M-6 -9 Q-10 1 -6 9 M3 -9 Q0 0 3 9',dark,4)+dot(12,0,8,dark)+dot(14,-2,2,'white')+'</g>';
+ z+='<g id="scissors">'+dot(-9,-8,5,'none','currentColor',3)+dot(-9,8,5,'none','currentColor',3)+line('M-5 -5 L15 9 M-5 5 L15 -9','currentColor',3)+dot(1,0,2.1,'currentColor')+'</g>';
+ $('assets').innerHTML=z
+}
+function scene(d){
+ let seed=37;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ let u=box(0,0,1440,850,0,'url(#sky)')+dot(770,203,128,'#fff0c8','none',0,'opacity=".42"')+dot(770,203,100,'#fff7c9');
+ u+=path('M0 357 Q280 214 517 350 Q825 197 1250 327 V650 H0','#edb980')+path('M0 383 Q389 290 597 378 Q890 268 1200 360 V650 H0','#d6b580');
+ u+=repeated(52,i=>{let x=i*23,y=395+Math.sin(i*.4)*30;return oval(x,y,20+random()*40,22+random()*53,'#a29e62','opacity=".34"')});
+ u+=repeated(5,i=>{let x=-15+i*248;return line('M'+x+' 467 V227 q124 -230 248 0 V490','#ae6551',13,'opacity=".43"')+line('M'+(x+5)+' 467 V227 q124 -219 238 0 V490','#ffedbd',4)});
+ u+=line('M0 319 H1150 M0 329 H1150','#ba7958',4,'opacity=".47"')+line('M0 334 H1150','#fff6ca',2);
+ u+=path('M270 91 H368 L130 557 H-10 Z M447 91 H492 L240 559 H190 Z M690 91 H872 L650 559 H445 Z','#fffbd9','none',1,'opacity=".26"');
+ u+=box(0,429,1088,160,0,'#658458')+repeated(43,i=>{let x=i*24;return oval(x,450,22+random()*34,21+random()*61,i%2?'#728851':'#97a35e')});
+ u+='<g opacity=".47">';for(let i=0;i<37;i++)u+=use('blade',random()*1020,545+random()*60,.8+random()*1.3,-110+random()*143);
+ u+='</g>';for(let j=0;j<2;j++)u+=group(j?'translate(998 0) scale(-1 1)':'translate(0 0)',box(-12,84,32,479,0,'url(#wood)')+line('M2 88 Q85 146 19 251 Q-3 314 42 395','#45734c',5)+repeated(12,i=>use('leaf',13+Math.sin(i/2)*15,104+i*24,.46+random()*.4,20+random()*75))+repeated(14,i=>use('blade',0,536,1.4+random()*.7,random()*56-39)));
+ u+=box(0,557,1440,293,0,'url(#sink)')+line('M0 559 H1440','#ffe39e',5)+repeated(20,i=>{let x=random()*960,y=568+random()*90;return line('M'+x+' '+y+' q40 -4 174 0','#8f4239',1.5,'opacity=".38"')});
+ u+=repeated(4,i=>'<g class="float" style="animation-delay:-'+(i*3)+'s">'+repeated(9,()=>dot(random()*980,170+random()*337,1+random()*3,'#ffffd3','none',0,'opacity=".73"'))+'</g>');
+ if(d>=4)u+=box(0,90,1005,466,0,['#df4552','#e68325','#9363a6','#71558b'][Math.floor(d/2)-2],'none',0,'opacity=".15"');
+ $('outside').innerHTML=u
+}
+function planter(){
+ let z=oval(497,622,141,14,'#783738','opacity=".61"');
+ for(let i=0;i<16;i++)z+=use(i%2?'blade':'leaf',498,561,.74+(i%5)*.18,-139+i*14);
+ z+=path('M392 551 H602 L581 609 Q569 636 497 632 Q421 635 413 610 Z','url(#pot)',green,3)+box(379,539,235,29,14,'url(#pot)',green,3)+line('M392 548 H596','#b4dfbc',4)+line('M417 607 Q500 626 577 607',gold,3);
+ for(let i=-3;i<=3;i++)z+=sparkle(497+i*23,595-Math.abs(i)*2,i%2?.55:.85,paper);
+ return z
+}
+const saveKey='one-more-turn.orchid.snip-shop.final.v1';
+let saved=false,db;
+try{db=JSON.parse(localStorage.getItem(saveKey))}catch{}
+if(!db||!db.run)db={mute:false,run:newMarket(0),best:{},top:0};
+function newMarket(d,seed=0,tool='',root='',clip='',score=0,stars=0){
+ const num=d===0?0:seed%bank[d].length;
+ let s=market(d,bank[d][num],tool,root,clip);
+ return {d,num,s,seed,tool,root,score,stars,initial:s,hist:[],note:'',pre:d===2&&!tool?'tool':d===4&&!root?'root':''}
+}
+function save(){
+ try{localStorage.setItem(saveKey,JSON.stringify(db));saved=true}catch{saved=false}
+}
+let run=db.practice||db.run,s=run.s,hover='',keyFocus='',picked='',mode='',special=false,modal='',down='',blink='',blinkUntil=0,tabs=[],previewOrder=-1,hints={},stage={},frozen=false,pauseUntil=0;
+const day=()=>s.d+1,week=()=>Math.floor(s.d/2)+1;
+const titleOf=i=>s.d===0?['First posy','Buttonhole','Sunrise','Blush','Tea party','Wedding','Cotton candy'][i]:['Dawn','Café','Letters','Brunch','Recital','Ribbon','Soirée','Ball'][i];
+const freshStart=()=>s.d===0&&s.sold===0&&!run.hist.length;
+const starGoal=()=>s.star||29;
+const cashKey=()=>s.d+'-'+run.num;
+const canClose=()=>earnings(s)>=s.goal;
+const rootName=()=>s.root==='mirror'?'Mirror':'Keeper';
+const freeName=t=>t==='g'?'Fine scissors':'Twine';
+const cost=op=>s.free===op||op==='v'?'Free':'1 move';
+function resetUI(){
+ hover=keyFocus=picked=mode=modal=down=blink='';special=false;previewOrder=-1;fx.innerHTML='';
+}
+function setRun(r,play){
+ if(play)db.practice=r;else {delete db.practice;db.run=r}
+ run=r;s=r.s;resetUI();scene(s.d);refresh()
+}
+function refresh(){
+ run.s=s;
+ if(!s.left||run.closed){db.best[cashKey()]=Math.max(earnings(s),db.best[cashKey()]||0);
+ if(!db.practice&&s.d===11&&canClose())db.top=Math.max(db.top||0,run.score+earnings(s)-s.goal)}
+ let rows=ready(s);
+ hints={};
+ if(s.d<2&&!freshStart()&&s.left>=2){
+  for(let m of grafts(s)){
+   if(m[0]!=='g')continue;
+   let t=step(s,m);
+   for(let [k,i] of ready(t))if(!rows.find(r=>r[1]===i)&&!hints[i])hints[i]=[m,k];
+  }
+  if(!s.d&&run.hist.length===1)hints[5]=['gB0C0','D']
+ }
+ save();render()
+}
+function resetDay(){
+ s=run.initial;run.hist=[];run.note='';run.closed=false;resetUI();refresh()
+}
+function undo(){
+ if(run.closed){run.closed=false}
+ else if(run.hist.length){let prev=run.hist.pop();s=prev.s;run.note=prev.note}
+ resetUI();sound('undo');refresh()
+}
+function movesOffered(v){
+ return ready(v).filter(([k,i])=>!ready(s).some(([b,j])=>i===j)).sort((a,b)=>s.o[b[1]][1]-s.o[a[1]][1])
+}
+function newSale(t){
+ let pair=movesOffered(t)[0];return pair?pair[0]+' opens '+titleOf(pair[1])+' +$'+outcome(t,pair[0]).pay:''
+}
+function perform(m){
+ if(!s.left||run.closed||run.pre)return;
+ let op=m[0],k=m[1],cut=op==='c'||op==='r',p=cut?outcome(s,k,op==='r'?s.root:0):null;
+ let t=step(s,m),next=newSale(t),old=s,loss=[...new Set(room(s))].find(c=>!room(t).includes(c)),recovery=loss&&branches(t).find(b=>seal(t,b)===loss);
+ run.hist.push({s,note:run.note,m});
+ if(cut){
+  run.note=(p.i===-1?'Composted '+k:titleOf(p.i)+' +$'+p.pay+(p.bee?' with bee':''))+'   ·   '+(next||k+' grew '+[...p.pair].map(c=>names[c]).join(' + '));
+  if(loss&&recovery)run.note+='   ·   '+recovery+' can restore '+names[loss]+'.';
+  if(!s.d&&freshFirst())run.note='Gold sold out! Cut B to grow gold again, or try the Wedding swap.';
+ }else run.note=(op==='v'?'Planted '+names[s.clip]:op==='t'?'Swapped sprays':'Flowers swapped')+'   ·   '+(next||'Hover a cut to see what grows next.');
+ s=t;resetUI();blink=cut?k:op==='g'?m[1]+m[3]:op==='t'?k+m[2]:k;blinkUntil=performance.now()+410;
+ sound(cut?p.pay?'snip':'prune':'swap');
+ if(!s.left)pauseUntil=performance.now()+250;
+ let origin=stage;
+ refresh();effects(origin,old,m,p)
+}
+function freshFirst(){return run.hist.length===1}
+function advance(clip){
+ if(db.practice){setRun(db.run,false);return}
+ if(s.d===11){newSeason();return}
+ setRun(newMarket(s.d+1,run.seed,run.tool,run.root,clip,run.score+earnings(s)-s.goal,run.stars+(earnings(s)>=starGoal()?1:0)),false)
+}
+function newSeason(){let seed=1+Math.floor(Math.random()*23);if(seed===db.run.seed)seed=seed%23+1;setRun(newMarket(0,seed),false)}
+function practice(d,num=0){
+ let r=newMarket(d,num);
+ if(d>=2)r.pre='tool';
+ setRun(r,true)
+}
+function choosePower(which){
+ if(run.pre==='tool'){
+  run.tool=which;s={...s,free:which};run.pre=s.d>=4&&!run.root?'root':''
+ }else{
+  run.root=which;s={...s,root:which};run.pre=''
+ }
+ run.initial=s;resetUI();refresh()
+}
+// Short, synthesized greenhouse foley. No audio files or backing track.
+let ac=null,noise=null;
+function wake(){
+ if(db.mute)return;
+ try{
+  if(!ac){
+   ac=new (window.AudioContext||window.webkitAudioContext)();
+   noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);
+   let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{})
+ }catch{}
+}
+function sound(type){
+ if(db.mute||!ac||!noise)return;
+ function puff(freq,to,duration,amp,delay=0,kind='sine'){
+  let n=kind==='noise',src=n?ac.createBufferSource():ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  if(n){src.buffer=noise;let f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.7;src.connect(f);f.connect(g)}
+  else{src.type=kind;src.frequency.setValueAtTime(freq,t);src.frequency.exponentialRampToValueAtTime(to,t+duration);src.connect(g)}
+  g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+duration);src.start(t);src.stop(t+duration+.01)
+ }
+ if(type==='snip'||type==='prune'){
+  puff(5600,0,.08,.35,0,'noise');puff(2600,0,.12,.37,.059,'noise');puff(980,260,.06,.16,.043,'triangle');
+  puff(700,0,.18,.18,.13,'noise');
+  if(type==='snip'){puff(1550,1490,.29,.072,.17);puff(2470,2420,.27,.03,.18);puff(490,960,.21,.055,.26)}
+ }else if(type==='swap'){puff(550,1500,.16,.06);puff(1720,480,.17,.045,.08);puff(980,0,.14,.1,0,'noise')}
+ else if(type==='undo')puff(570,200,.19,.075);
+ else if(type==='tap')puff(425,360,.075,.045);
+ else puff(800,1050,.08,.028)
+}
+function effects(origin,old,m,p){
+ if(!s.left||typeof Element==='undefined'||!Element.prototype.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const move=(markup,points,time)=>{
+  let g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=markup;fx.append(g);
+  let animation=g.animate(points.map(([x,y,r,z,a])=>({transform:'translate('+x+'px,'+y+'px) rotate('+r+'deg) scale('+z+')',opacity:a})),{duration:time,easing:'ease-out',fill:'forwards'});
+  animation.onfinish=()=>g.remove()
+ };
+ if(p){
+  const [x,y]=origin.nodes[m[1]],target=stage.nodes[m[1]];
+  let v=path('M-52 -28 L0 57 L51 -28 Z','#efc391',rust,2)+line('M-13 34 L13 34',plum,7)+[...p.v].map((c,i)=>bloom(c,(i-(p.v.length-1)/2)*28,-32+Math.abs(i-(p.v.length-1)/2)*9,25)).join('');
+  move(v,[[x,y-75,-9,.82,1],[x+26,y-140,8,1,1],[p.i>=0?1250:x,p.i>=0?219+p.i*63:631,15,.48,0]],615);
+  for(let i=0;i<2;i++){
+   let u=(i?p.copy:p.from),a=u?origin.items[u]:[x-60,y],b=stage.items[m[1]+i];
+   move(bloom(p.pair[i],0,0,19),[[a[0],a[1],0,.7,1],[(a[0]+b[0])/2,168,60,1,1],[b[0],b[1],90,1.3,0]],480)
+  }
+  if(s.d>=6){
+   let before=Object.keys(origin.items).find(u=>/[a-z]/.test(origin.items[u][2])),entry=origin.items[before],landing=stage.items[p.copy];
+   move(use('bee',0,0,1.23,12),[[entry[0]+22,entry[1]-28,0,1,.88],[(entry[0]+landing[0])/2,171,-20,1.4,1],[landing[0]+22,landing[1]-28,0,1,0]],600)
+  }
+  if(p.pay)move(center(0,0,'+$'+p.pay,34,green,'serif'),[[x,y,0,.7,0],[x,y-48,0,1.15,1],[x,y-91,0,1,0]],820)
+ }else if(m[0]==='g'){
+  let a=m.slice(1,3),b=m.slice(3);
+  for(let [l,r] of [[a,b],[b,a]]){
+   let from=origin.items[l],to=stage.items[r];move(bloom(petal(old,l),0,0,31),[[from[0],from[1],-12,1,1],[(from[0]+to[0])/2,166,12,.9,1],[to[0],to[1],0,.6,0]],340)
+  }
+ }
+}
+
+function hit(id,z,desc=''){
+ tabs.push(id);
+ return '<g data-id="'+id+'" role="button" aria-label="'+(desc||id)+'">'+z+'</g>'
+}
+const focused=id=>(keyFocus||hover)===id;
+function btn(id,x,y,w,h,t,bg=green,fg=paper,fs=19){
+ let hi=focused(id);
+ return hit(id,box(x,y+4,w,h,14,'#301c2866')+box(x,y,w,h,14,hi?gold:bg,hi?paper:'#ffffff38',hi?3:1)+center(x+w/2,y+h/2+fs*.34,t,fs,hi?dark:fg),t)
+}
+function header(){
+ let z=box(0,0,1440,89,0,'url(#header)')+box(0,85,1440,5,1,tan);
+ z+=group('translate(53 43) rotate(-35) scale(1.5)',use('scissors',0,0),'color="'+gold+'"')+sparkle(76,22,.57,gold)+text(97,57,'Snip Shop',39,paper,'start','serif');
+ z+=line('M321 19 V69 M540 19 V69 M733 19 V69','#99605a',2);
+ z+=label(347,34,(db.practice?'PRACTICE':'WEEK '+week())+'   /   '+day()+' OF 12',16,gold)+text(347,63,stops[s.d],21,paper);
+ z+=label(562,31,s.ex?'CLOSE / RENT':'TILL  /  RENT',16,gold)+text(562,66,'$'+earnings(s)+' / $'+s.goal,28,canClose()?mint:paper,'start','serif');
+ z+=label(759,31,s.left+' MOVE'+(s.left===1?'':'S')+' LEFT',16,gold);
+ for(let i=0;i<run.initial.left;i++)z+=dot(768+i*24,55,8.5,i<s.left?gold:'#714254',i<s.left?'#fff0c0':'#926052',1.5);
+ z+=btn('undo',951,22,108,42,'Undo  Z','#814458')+btn('retry',1070,22,96,42,'Retry','#814458')+btn('sound',1177,22,121,42,db.mute?'Sound off':'Sound on','#814458',paper,17)+btn('menu',1309,22,107,42,'Menu',paper,dark);
+ return z
+}
+function layout(){
+ let nodes={},items={},slots=keysForLayout();
+ for(let [k,x] of slots){
+  nodes[k]=[x,378];if(!bed(s,k))continue;let v=spray(s,k),gap=s.d?77:91;
+  [...v].forEach((c,i)=>{
+   let shift=i-(v.length-1)/2;
+   items[k+i]=[x+gap*shift,224+Math.abs(shift)*40+(k==='B'?8:0),c]
+  })
+ }
+ let combined={D:Math.round((slots[0][1]+slots[1][1])/2)};
+ if(s.d)combined.F=(slots[2][1]+slots[3][1])/2;
+ for(let [k,x] of Object.entries(combined)){
+  nodes[k]=[x,483];if(!bed(s,k))continue;
+  [...spray(s,k)].forEach((c,i)=>items[k+i]=[x+(i-.5)*154,249+i*11,c])
+ }
+ function keysForLayout(){return s.d?[['A',135],['B',375],['C',618],['E',858]]:[['A',166],['B',473],['C',796]]}
+ return {nodes,items}
+}
+function preview(){
+ let id=keyFocus||hover,u=id[0]==='o'&&/^o\d/.test(id)?+id.slice(1):-1,flower=id.startsWith('b:')?id.slice(2):'',cut=id.startsWith('c:')?id[2]:'';
+ let order=u>=0?ready(s).find(e=>e[1]===u):null;
+ let offer=!picked&&!mode&&(hints[u]);
+ let k=freshStart()?'A':cut||order?.[0]||(!s.d&&run.hist.length===1?'B':'')||ready(s)[0]?.[0]||keyList(s)[0];
+ let m='',a=offer?offer[0].slice(1,3):picked,b=offer?offer[0].slice(3):flower;
+ if(mode==='spray'){
+  b=cut&&bed(s,cut)?cut:flower[0]||'';
+  if(a&&b&&a!==b)m='t'+a+b
+ }else if(mode==='plant'){if(flower&&s.clip!==petal(s,flower).toUpperCase())m='v'+flower}
+ else if(a&&b&&a!==b&&petal(s,a)!==petal(s,b))m='g'+a+b;
+ let action=m||(special?'r':'c')+k,t=step(s,action),p=outcome(s,k,special?s.root:0),changes=movesOffered(t),info=changes[0];
+ return {id,k,t,p,m,a,b,offer,u,info,changes,flower}
+}
+function sprig(x,y,u,v,hi){
+ let d='M'+x+' '+y+' C'+x+' '+(y+(v-y)*.58)+' '+u+' '+(v+(y-v)*.42)+' '+u+' '+v;
+ return (hi?line(d,'#fff7b7',23):'')+line(d,'#264f38',13)+line(d,hi?'#70aa52':'#51804c',8)+line(d,'#a6ba69',2)
+}
+function plant(ui){
+ let {nodes,items}=stage,{k,p,a,b,m,flower}=ui,first=freshStart(),grafting=!!(a||mode||ui.offer);
+ let z='';
+ for(let j of s.d?['D','F']:['D','C'])z+=sprig(497,569,...nodes[j],j===k&&!grafting);
+ if(bed(s,'A'))for(let j of 'AB')z+=sprig(...nodes.D,...nodes[j],k==='D'&&!grafting);
+ if(bed(s,'E'))for(let j of 'CE')z+=sprig(...nodes.F,...nodes[j],k==='F'&&!grafting);
+ for(let [u,[x,y,c]] of Object.entries(items)){
+  let j=u[0],[tx,ty]=nodes[j],h=p.take.includes(j)&&!grafting;
+  z+=sprig(tx,ty,x,y,h);
+  if(!Number(u[1]))z+=group('translate('+(tx-18)+' '+(ty-3)+') scale(-1 1)',use('leaf',0,0,.92,1));
+  else if(u[1]==='1')z+=use('leaf',tx+12,ty-7,1.06,3);
+ }
+ z+=planter();
+ for(let [u,[x,y,c]] of Object.entries(items)){
+  let cur=c.toUpperCase(),j=u[0],selected=mode==='spray'?[a,b].includes(j):[a,b].includes(u);
+  let donor=!grafting&&(u===p.copy||u===p.from),hl=selected||flower===u;
+  let ring=hl||donor||(!grafting&&p.take.includes(j)),r=s.d?36:43;
+  let body=dot(x,y,r+5,ring?'#fffbdb':'transparent',hl?plum:donor?edge[cur]:'none',hl?4:3)+oval(x,y+8,r-1,r-4,'#65442c3b');
+  let grow=blink.includes(j)&&performance.now()<blinkUntil;
+  body+=bloom(c,x,y,r,Number(u[1])*9-8,grow?'class="rise"':'');
+  if(c!==cur)body+=at(x+22,y-28,'<g class="buzz">'+use('bee',0,0,1.15,15)+'</g>');
+  if(hl)body+=sparkle(x-r+6,y-22,.65);
+  if(donor){
+   let w=u===p.copy?82:72;
+   body+=box(x-w/2,y+r+4,w,28,13,green,paper,2)+center(x,y+r+24,(u===p.copy?(s.wind?'← ':'→ '):'')+(u===p.copy?'Copy':special&&s.root==='keep'?'Keep':'Copy'),17,'white')
+  }
+  z+=first?body:hit('b:'+u,body,names[cur]+' flower '+j+' '+(+u[1]+1));
+ }
+ if(a&&b&&a!==b&&mode!=='spray'&&items[a]&&items[b]){
+  let [x,y]=items[a],[cx,cy]=items[b],mid=(x+cx)/2;
+  z+=line('M'+x+' '+(y-38)+' Q'+mid+' '+(Math.min(y,cy)-98)+' '+cx+' '+(cy-38),plum,4,'stroke-dasharray="7 9" pointer-events="none"');
+  z+=at(mid,Math.min(y,cy)-56,dot(0,0,17,plum,paper,2)+center(0,6,'↔',22,paper));
+ }
+ for(let j of branches(s)){
+  let [x,y]=nodes[j],col=seal(s,j),sale=outcome(s,j),pay=sale.pay,hi=j===k&&!grafting;
+  let isSwap=mode==='spray',on=isSwap&&bed(s,j),joined=sale.take.length===2;
+  if(first&&j!=='A'){z+=dot(x,y,19,fill[col],paper,3)+center(x,y+7,j,20);continue}
+  let bg=on?plum:hi||pay?green:'#f6d8b4',fg=on||hi||pay?paper:'#6b3838';
+  let body=box(x-95,y-23,190,57,27,'#49263875');
+  if(first)body+=box(x-105,y-38,210,76,38,'none','#fff7bd',5,'class="glint"');
+  body+=box(x-95,y-29,190,58,29,bg,(hi||on&&[a,b].includes(j))?gold:pay?paper:'#a2664b',hi?5:2);
+  body+=dot(x-63,y,20,fill[col],paper,2.6)+center(x-63,y+7,j,21);
+  if(isSwap)body+=center(x+18,y+6,on?j===a?'Selected':'Swap':'Joint',18,fg);
+  else if(pay)body+=group('translate('+(x-22)+' '+y+')',use('scissors',0,0,.84),'color="'+gold+'"')+center(x+35,y+8,'+$'+pay,24,paper);
+  else body+=center(x+17,y+6,'Compost',19,fg);
+  if(joined)body+=box(x-59,y+32,118,25,12,dark)+center(x,y+50,sale.take.split('').join(' + '),18,paper);
+  if(s.ex&&bed(s,j)&&sorted(sale.v)===s.ex)body+=box(x-80,y+31,160,29,14,plum,gold,2)+center(x,y+52,'★  $8 at close',18,gold);
+  if(first)body+=box(x-77,y+36,154,33,16,plum)+center(x,y+59,'Click to snip',18,paper);
+  z+=isSwap&&!on?body:hit('c:'+j,body,'Cut '+j+' for $'+pay)
+ }
+ let below='';
+ if(s.d)below+=btn('spray',23,568,251,47,mode==='spray'?'Cancel swap':'Swap sprays  ·  '+cost('t'),mode==='spray'?gold:plum,mode==='spray'?dark:paper,18);
+ if(s.clip)below+=btn('plant',727,568,240,47,mode==='plant'?'Cancel planting':'Plant '+names[s.clip]+'  ·  Free',fill[s.clip],dark,18);
+ else if(!first)below+=btn('flower',716,568,251,47,mode==='flower'?'Cancel swap':'Swap flowers  ·  '+cost('g'),mode==='flower'?gold:plum,mode==='flower'?dark:paper,18);
+ return z+below
+}
+function exhibitTip(){
+ if(!s.ex)return '';
+ let colors=[...s.ex].map(c=>names[c].toLowerCase());
+ return 'End with just '+colors.join(' + ')+' on one stem for $8 extra.'
+}
+function guidance(ui){
+ let note=run.note;
+ if(freshStart())note='One cut, one bouquet. Make $22 in five moves.';
+ else if(mode==='plant')note='Click a flower to replace it with your '+names[s.clip].toLowerCase()+' cutting for free.';
+ else if(mode==='spray')note=picked?'Now choose a second spray. Colors trade places. The seals stay.':'Click a letter to lift its whole spray. The colored seals stay put.';
+ else if(picked)note='Choose another flower to swap. Hover to preview new orders. Esc cancels.';
+ else if(mode==='flower')note='Pick any flower, then choose a second one to trade places.';
+ else if(ui.offer)note='Swap these two flowers to prepare '+titleOf(ui.u)+' on '+ui.offer[1]+'.';
+ else if(!note)note=[
+ '', 'Swap whole sprays or individual flowers. A joint cut takes both stems.',
+ 'Lilac has arrived. Your first '+(s.free==='g'?'flower':'spray')+' swap is free each day.',
+ 'A flower swap can set up two joint cuts. Watch what grows back.',
+ 'Try '+rootName()+' below to change what grows back after a cut.',
+ 'Even a $0 compost cut can grow a joint order.',
+ 'Sell the bee’s flower for $3 extra. It flies to the copied bloom.',
+ 'Pass the bee from one sale to the next for $3 each.',
+ 'Each cut flips the wind. Follow the Copy arrow.',
+ 'Start by copying from the left. Swaps leave the wind alone.',
+ exhibitTip(),exhibitTip()
+ ][s.d];
+ if(canClose()&&!picked&&!mode&&!ui.offer)note=showScore(s)?'Close now for $'+s.cash+' in sales + $8 exhibit = $'+earnings(s)+'.':'Rent covered! Keep playing for profit or close early.';
+ let peek=ui.u>=0?ui.u:previewOrder;
+ if(peek>=0&&!freshStart()&&!ui.offer&&!picked&&!mode){
+  let colors=s.o[peek][0],want=[...new Set(colors)].map(c=>colors.split(c).length-1+' '+names[c].toLowerCase()).join(' / ');
+  note=titleOf(peek)+' needs '+want+'.'
+ }else if(ui.flower&&!picked&&!mode)note=names[petal(s,ui.flower).toUpperCase()]+' on '+ui.flower[0]+'   ·   Click to swap with another flower.';
+ let hasBee=s.d>=6,w=hasBee?631:946,mid=23+w/2;
+ let body=box(23,103,w,59,25,'#fff1cf',tan,2);
+ if(note.length>(hasBee?48:75)){
+  let half=Math.floor(note.length/2),i=note.lastIndexOf(' ',half),j=note.indexOf(' ',half);
+  if(j>0&&j-half<half-i)i=j;
+  body+=center(mid,128,note.slice(0,i),19,dark)+center(mid,151,note.slice(i+1),19,dark)
+ }else body+=center(mid,140,note,21,dark);
+ if(hasBee){
+  let b=s.a.find(e=>/[a-z]/.test(e[1]))[0];
+  let tip=mode||picked?'Travels with its bloom':('Cut '+ui.k+'  →  flies to '+ui.p.copy[0]);
+  body+=box(666,103,303,59,20,'#542a3b',gold,2)+use('bee',701,136,1.24,12)+center(844,129,'Bee on '+b+'   ·   +$3',20,gold)+center(844,152,tip,18,paper)
+ }
+ return body
+}
+function receipts(ui){
+ let z=box(991,109,428,726,23,'#592835')+box(984,101,429,726,21,'url(#tag)',plum,3);
+ z+=box(995,112,407,704,16,'none','#d09363',1.5,'stroke-dasharray="4 5"');
+ let first=freshStart(),list=s.o.map((o,i)=>i).filter(i=>s.d||first&&i===0||!first&&i>0);
+ z+=text(1015,151,'Order book',32,dark,'start','serif')+text(1383,149,first?'1 ready':new Set(ready(s).map(e=>e[1])).size+' ready',17,green,'end');
+ z+=line('M1015 168 H1382',tan,2);
+ let map=ready(s);
+ list.forEach((i,n)=>{
+  let [v,price]=s.o[i],y=181+n*64,done=!!(s.sold>>i&1),match=map.find(row=>row[1]===i),j=match?.[0],hint=hints[i],hi=ui.u===i||i===previewOrder||(!ui.m&&!mode&&!picked&&ui.p.i===i),soon=ui.changes.some(t=>t[1]===i),money=j?outcome(s,j).pay:price;
+  let body=box(1006,y,384,58,13,done?'#eddbba':j?'#d8efc8':soon?'#ffe3a2':'#fff9e7',hi?green:soon?'#c88323':'#e8bf89',hi?3:1.35);
+  if(done)body+=center(1033,y+37,'✓',24,green);
+  else if(j)body+=dot(1033,y+29,18,green)+center(1033,y+36,j,19,paper);
+  else if(soon)body+=center(1033,y+36,'↳',24,rust);
+  else if(hint)body+=center(1033,y+36,'↔',24,plum);
+  else body+=dot(1033,y+29,5,tan);
+  body+=text(1059,y+(hint&&!done||soon&&!done?25:36),titleOf(i),18,done?'#906c59':dark);
+  if(!done&&(hint||soon))body+=text(1059,y+46,soon?'Up next':'1 swap',17,'#943826');
+  let rr=v.length>4?17:19;
+  body+=bouquet(v,1241-(v.length-1)*17,y+29,rr,34);
+  body+=text(1377,y+36,done?'Sold':'$'+money,done?17:22,done?'#946753':green,'end');
+  if(done)body+=line('M1057 '+(y+29)+' H1304','#9e7957',2.5,'opacity=".68"');
+  z+=!done?hit('o'+i,body,titleOf(i)+' '+(j?'sell':hint?'swap hint':'show colors')):body
+ });
+ if(first){
+  z+=at(1196,381,line('M0 64 L-63 -52 M0 64 L68 -56 M0 64 V-84',green,6)+use('leaf',1,20,.85,0)+group('scale(-1 1)',use('leaf',-4,29,.91,-8))+bloom('P',-66,-37,48,-14)+bloom('Y',60,-39,49,11)+bloom('P',-5,-83,45,6)+path('M-82 2 L3 114 L87 -6 L0 11 Z','#e7ae70','#9d553c',3)+path('M-82 2 L17 40 L4 114 Z','#ffda95','#ad6b3f',2)+path('M-3 67 Q-50 33 -41 74 Q-35 96 0 72 Q46 93 45 58 Q35 44 1 67',plum)+dot(1,67,10,rust)+sparkle(-128,0,1.2,rust)+sparkle(119,-70,.9,rust));
+  z+=center(1198,553,'The first posy',31,dark,'serif')+center(1198,594,'Snip all three flowers on A.',21)+center(1198,629,'Watch two grow back.',21);
+ }else if(!s.d){
+  z+=center(1198,609,'Try a graft',25,dark,'serif')+center(1198,644,'Click two flowers to swap them.',19)+center(1198,675,'Hover ↔ for a suggestion.',18,rust);
+ }
+ if(s.ex){
+  let hold=s.a.find(e=>sorted(e[1])===s.ex)?.[0];
+  z+=box(1007,695,383,59,16,hold?green:plum)+bouquet(s.ex,1035,725,21,43)+text(1115,721,hold?'Exhibit on '+hold+'   +$8':'Exhibit   +$8 at close',20,gold)+text(1115,743,hold?'Included in closing total':'Keep just these on one stem',17,paper)
+ }else if(s.d>=8)z+=box(1009,700,379,49,15,'#f4cd92')+center(1199,732,'Wind flips after cuts, never swaps.',19,dark);
+ else if(s.d>=6)z+=center(1198,735,'The bee follows the Copy arrow.',19,plum);
+ else if(!first)z+=center(1198,733,'Hover an order for its colors.',19,plum);
+ if(canClose()&&!first)z+=btn('close',1009,760,379,43,showScore(s)?'Close   ·   $'+s.cash+' + $8 = $'+earnings(s):'Close early  ·  $'+earnings(s),green,paper,20);
+ else z+=line('M1015 757 H1382',tan,1.6)+center(1198,789,first?'Click the glowing scissors':('★   Aim for $'+starGoal()+'    ·    Best '+(db.best[cashKey()]?'$'+db.best[cashKey()]:'—')),18,plum);
+ return z
+}
+function forecast(ui){
+ let {k,t,p,m,a,b,info}=ui;
+ let z=box(19,637,951,194,23,'url(#header)',tan,2),msg=newSale(t);
+ if(m||picked||mode||ui.offer){
+  let whole=mode==='spray',plant=mode==='plant',title=plant?'Plant your cutting':whole?'Swap whole sprays':'Swap flowers';
+  z+=text(49,690,title,30,paper,'start','serif');
+  if(m){
+   let left=plant?s.clip:whole?spray(s,a):petal(s,a),right=plant?petal(s,m.slice(1)):whole?spray(s,b):petal(s,b);
+   z+=bouquet(left,394,680,22,45)+center(529,687,plant?'→':'↔',29,gold)+bouquet(right,579,680,22,45);
+   let lost=ready(s).find(([j,i])=>!ready(t).some(e=>e[1]===i));
+   if(showScore(t)!==showScore(s))msg=(showScore(t)?'Exhibit +$8':'Exhibit −$8')+'   '+msg;
+   if(!t.left)msg='Last move   ·   Finish on $'+earnings(t);
+   z+=text(49,743,msg||'No new order yet. Check the next copy source.',24,mint)+text(49,789,(lost?'Breaks '+titleOf(lost[1])+'  ·  ':'')+(ui.offer?'Click the order to start the swap.':cost(m[0])+'  ·  Esc cancels'),19,gold);
+  }else z+=text(49,744,plant?'Pick a flower of another color.':whole?'Choose two different stems.':picked?'Pick another flower of a different color.':'Pick a flower to trade.',23,mint)+text(49,791,'Esc cancels  ·  '+cost(whole?'t':plant?'v':'g'),18,gold);
+  return z+btn('cancel',814,661,127,43,'Cancel','#814458',paper,18)
+ }
+ let title=p.pay?'Snip '+k+'   +$'+p.pay:'Compost '+k, after=titleOf(p.i)||'No sale';
+ z+=label(46,677,after.toUpperCase(),17,gold)+text(45,717,title,31,paper,'start','serif');
+ z+=line('M265 656 V749','#9b6462',2);
+ z+=text(290,677,'Grows '+names[p.pair[0]]+' + '+names[p.pair[1]],21,gold)+bloom(p.pair[0],315,720,23)+(p.from?text(350,727,s.root==='keep'?'keep first':'copy '+p.from[0],18,paper):dot(365,720,16,fill[seal(s,k)],paper,2)+center(365,726,k,17)+text(388,727,'seal',18,paper))+center(468,727,'+',25,gold)+bloom(p.pair[1],509,720,23)+text(544,727,'copy '+p.copy[0],18,paper);
+ if(s.root)z+=btn('root',677,661,268,44,(special?'Using ':'Try ')+rootName()+'  [R]',special?gold:'#874458',special?dark:paper,18);
+ else z+=text(683,686,freshStart()?'Pink A grows pink.':'The seal grows its color.',19,paper);
+ if(s.d>=8)z+=box(675,711,273,36,14,'#ffdf95')+center(811,736,s.wind?'Wind ← left   ·   Next →':'Wind → right   ·   Next ←',19,dark);
+ else z+=text(676,735,'Copy the next stem’s first bloom.',17,mint);
+ z+=box(35,758,918,58,15,'#321e2a');
+ if(freshStart())msg='A copies pink from B. The last gold goes into the bouquet.';
+ else if(!s.d&&run.hist.length===1&&k==='B')msg='Gold returns! B can then sell Sunrise for $6.';
+ else if(msg)msg='Then  ·  '+msg+(p.take.length>1?'   ·   '+p.take.split('').join(' + ')+' merge forever.':'');
+ else if(p.take.length>1)msg=p.take.split('').join(' + ')+' merge into '+k+'. Both old seals disappear.';
+ else if(!p.pay)msg='No buyer. Grow these two flowers for one move.';
+ else msg='This cut leaves '+ready(t).length+' sale'+(ready(t).length===1?'':'s')+' ready.';
+ if(s.left===1)msg='Last move   ·   Finish on $'+earnings(t)+(earnings(t)>=s.goal?'   ·   Rent covered.':'   ·   $'+(s.goal-earnings(t))+' short.');
+ if(s.ex&&showScore(t)!==showScore(s))msg=(showScore(t)?'Gain $8 exhibit':'Lose $8 exhibit')+'   ·   '+msg;
+ if(p.bee)z+=use('bee',221,674,.79,10);
+ z+=text(55,795,msg,Math.min(21,Math.floor(1430/msg.length)),mint);
+ return z
+}
+function screen(title,desc,w=880,h=580){
+ tabs=[];let x=720-w/2,y=425-h/2;
+ return box(0,0,1440,850,0,'#281b2cdc')+box(x,y+8,w,h,28,'#24172c')+box(x,y,w,h,28,'url(#tag)',tan,4)+box(x+13,y+13,w-26,h-26,20,'none',tan,1.5,'stroke-dasharray="5 6"')+center(720,y+74,title,42,dark,'serif')+center(720,y+117,desc,20,plum)
+}
+const sections=['First cuts','First cuts','Graft tools','Graft tools','Rootstock','Rootstock','Pollination','Pollination','Shifting wind','Shifting wind','Exhibition','Exhibition'];
+function menuPanel(){
+ let z=screen('Snip Shop',saved?'Saved on this device  ·  '+(db.practice?'Practice leaves your season intact.':'Season profit $'+run.score+'   ·   '+run.stars+(run.stars===1?' star':' stars')+'   ·   Best season $'+db.top):'Storage unavailable. Progress lasts until this tab closes.',968,718);
+ z+=btn('back',295,208,233,54,'Resume')+btn('help',548,208,256,54,'How to play',plum)+btn('new',824,208,322,54,db.practice?'Back to season':'Start a new season',plum);
+ z+=label(295,315,'PRACTICE  ·  JUMP TO ANY MARKET',17,rust);
+ for(let i=0;i<12;i++){
+  let x=295+i%3*291,y=337+Math.floor(i/3)*81;
+  z+=hit('day'+i,box(x,y,269,69,13,focused('day'+i)?gold:i===s.d?'#c9e7b8':'#fffae6',tan,1.7)+text(x+17,y+29,(i+1)+'. '+stops[i],20,dark)+text(x+17,y+53,sections[i],16,rust))
+ }
+ z+=center(720,699,'Practice opens the original layout. Shuffle after a shift for a fresh puzzle.',18,plum);
+ z+=center(720,741,'H   Controls      ·      M   Sound      ·      Esc   Back',18,green);
+ return z
+}
+function how(){
+ let z=screen('At the cutting table','Color order never matters. Each ticket pays once.',1040,754);
+ let rows=[
+ ['Snip','A–F sells the flowers above a seal. Unmatched cuts compost for $0.'],
+ ['Regrow','The seal grows its color. The next stem lends a copy of its nearest flower.'],
+ ['Joint cut','D takes A + B. F takes C + E. Each joint replaces both stems with one.'],
+ ['Graft','Click two flowers or drag. G swaps entire sprays. V plants a saved cutting.'],
+ ['Rootstock','R changes the first new flower. Keeper saves the first bloom. Mirror copies'],
+ ['','the other neighbor. A cut returns to the standard seal.'],
+ ['Bee & wind','A sale with a bee adds $3. It flies to the copy source. In weeks 5 and 6,'],
+ ['','each cut reverses where you copy from. Watch the arrows.'],
+ ['Exhibition','Keep the pair alone on one stem. The closing total includes its $8.'],
+ ['Keyboard','Tab cycles controls. Arrows browse flowers. Enter or Space selects.'],
+ ['','Z undoes. X retries. Esc cancels or opens the menu. M toggles sound.']
+ ];
+ rows.forEach(([a,b],i)=>{let y=211+i*42;z+=text(260,y,a,19,rust)+text(431,y,b,18,dark)});
+ return z+btn('back',518,696,404,57,'Back to the greenhouse')
+}
+function powers(){
+ let isTool=run.pre==='tool';
+ let z=screen(isTool?'Choose your grafting tool':'Choose a rootstock',isTool?'Your first swap of this type is free each market.':'Switch between your seal and this trait before any cut.',964,545);
+ let items=isTool?[
+ ['g','Fine scissors','Trade two individual flowers.','Useful for precise color changes.','PBY','YBP'],
+ ['t','Twine','Trade two sprays, even of unequal size.','Build large orders across the tree.','PB','VYY']
+ ]:[
+ ['keep','Keeper','Save the first flower you cut.','Protect a scarce color from a sale.','PBY','PB'],
+ ['mirror','Mirror','Copy from both sides of the cut.','Make a pair without the seal color.','VY','YV']
+ ];
+ items.forEach(([id,title,desc,desc2,l,r],i)=>{
+  let x=290+i*442,k='choose'+id;
+  z+=hit(k,box(x,yFix(),417,258,23,focused(k)?'#fff0b4':'#fffbe7',focused(k)?green:tan,3)+bouquet(l,x+60,351,21,42)+center(x+206,358,isTool?'↔':'→',31,plum)+bouquet(r,x+256,351,21,42)+center(x+208,414,title,30,dark,'serif')+center(x+208,451,desc,18)+center(x+208,482,desc2,18)+box(x+73,500,271,43,21,green)+center(x+208,528,'Choose  '+(i+1),18,paper));
+ });
+ function yFix(){return 300}
+ return z+center(720,618,db.practice?'Choose for this practice shift.':'This choice lasts the season.',18,plum)+btn('menu',1050,174,121,43,'Menu',green,paper,17)
+}
+function result(){
+ let win=canClose(),end=s.d===11&&!db.practice,earned=earnings(s),profit=earned-s.goal;
+ let title=win?end?'The lease is yours!':earned>=starGoal()?'★  Star florist':'Rent paid!':'Short by $'+(-profit);
+ let z=screen(title,'Market '+day()+'  ·  '+stops[s.d]+(db.practice?'  ·  Practice':''),928,640);
+ z+=box(310,252,820,89,22,green);
+ [['SALES','$'+s.cash],['EXHIBIT','+$'+showScore(s)],['RENT','$'+s.goal],[win?'PROFIT':'SHORT',(win?'+$':'−$')+Math.abs(profit)]].forEach(([a,b],i)=>{
+  z+=label(415+i*205,283,a,15,mint,'middle')+center(415+i*205,321,b,30,paper,'serif')
+ });
+ let replay=btn('undo',315,646,187,50,'Undo  Z',plum)+btn('retry',513,646,189,50,'Retry',plum);
+ if(db.practice){
+  z+=center(720,411,'Practice  ·  '+(run.num?'Layout '+(run.num+1):'Original layout'),29,dark,'serif')+center(720,455,'Best $'+db.best[cashKey()]+'   ·   Star target $'+starGoal(),21,green);
+  if(s.d>0)z+=btn('shuffle',415,515,292,56,'Shuffle this market');
+  if(s.d>=2)z+=btn('rebuild',722,515,290,56,'Try different tools',plum);else z+=btn('menu',722,515,290,56,'More markets',plum);
+  z+=replay+btn('new',715,646,407,50,'Return to season');
+ }else if(!win){
+  z+=center(720,408,'Try a different cut',32,dark,'serif')+center(720,457,'A smaller sale can grow your next pair for free.',21)+center(720,503,'Undo as many moves as you like, even after closing.',20,plum)+replay+btn('menu',715,646,407,50,'Menu')
+ }else if(end){
+  z+=center(720,408,'Six weeks in bloom',34,dark,'serif')+center(720,468,'$'+(run.score+profit)+' total profit   ·   '+(run.stars+(earned>=starGoal()?1:0))+' of 12 stars',26,green)+center(720,520,freeName(run.tool)+'  +  '+rootName()+'    ·    Best $'+db.top,21,plum)+center(720,570,'A new season brings new arrangements, prices and tool choices.',19)+replay+btn('remix',714,646,409,50,'Fresh season')
+ }else{
+  let colors=[...new Set(room(s))].sort(),w=180;
+  let upcoming=bank[s.d+1][run.seed%24];
+  z+=center(720,392,'Save a cutting for '+stops[s.d+1],30,dark,'serif')+center(720,431,'Replace one flower for free at the next market.',20);
+  z+=text(410,484,'Next large orders',18,plum);
+  upcoming.o.filter(o=>o[0].length>=4).slice(0,2).forEach(([v],i)=>z+=bouquet(v,641+i*201,477,18,36));
+  colors.forEach((c,i)=>{
+   let x=720+(i-colors.length/2)*w+4;
+   z+=hit('next'+c,box(x,524,w-8,68,18,focused('next'+c)?gold:'#fffae7',plum,2)+bloom(c,x+37,558,24)+text(x+72,565,names[c]+' →',19,green))
+  });
+  z+=replay+btn('next',715,646,407,50,'Continue without cutting',plum,paper,18)
+ }
+ return z
+}
+function render(){
+ tabs=[];stage=layout();
+ let ui=preview();
+ let z=header()+plant(ui)+guidance(ui)+receipts(ui)+forecast(ui);
+ if(modal==='menu')z+=menuPanel();
+ else if(modal==='help')z+=how();
+ else if(modal==='new')z+=screen('Start a new season?','Your current season will be replaced. Personal bests stay.',840,365)+btn('menu',411,455,294,60,'Keep playing')+btn('remix',735,455,294,60,'Start fresh',plum);
+ else if(run.pre)z+=powers();
+ else if(!s.left||run.closed)z+=result();
+ board.innerHTML=z;
+ if(keyFocus&&tabs.includes(keyFocus)){
+  let el=board.querySelector('[data-id="'+keyFocus+'"]');
+  if(el){let b=el.getBBox();board.insertAdjacentHTML('beforeend',box(b.x-3,b.y-3,b.width+6,b.height+6,15,'none','#fffbda',7,'pointer-events="none"')+box(b.x-3,b.y-3,b.width+6,b.height+6,15,'none',plum,3,'pointer-events="none" stroke-dasharray="6 4"'))}
+ }
+}
+const inPlay=()=>!modal&&!run.pre&&!run.closed&&s.left>0;
+function act(id){
+ if(!id)return;
+ let oldFocus=keyFocus;keyFocus='';
+ if(id==='sound'){db.mute=!db.mute;wake();sound('tap');save();render();return}
+ if(id==='menu'||id==='help'||id==='back'){resetUI();modal=id==='back'?'':id;sound('tap');render();return}
+ if(id==='undo'){undo();return}
+ if(id==='retry'){resetDay();sound('undo');return}
+ if(id==='cancel'){resetUI();render();return}
+ if(id==='new'){if(db.practice)setRun(db.run,false);else{modal='new';render()}return}
+ if(id==='remix'){newSeason();return}
+ if(id.startsWith('day')){practice(+id.slice(3));return}
+ if(id==='shuffle'){practice(s.d,(run.num+1+Math.floor(Math.random()*23))%24);return}
+ if(id==='rebuild'){practice(s.d,run.num);return}
+ if(id.startsWith('choose')){choosePower(id.slice(6));sound('swap');return}
+ if(id.startsWith('next')){advance(id.slice(4));sound('snip');return}
+ if(!inPlay())return;
+ if(id==='close'){run.closed=true;resetUI();refresh();return}
+ if(id==='root'&&s.root){special=!special;keyFocus=oldFocus;mode=picked='';sound('tap');render();return}
+ if(id==='spray'||id==='plant'||id==='flower'){
+  if(freshStart()||id==='spray'&&!s.d||id==='plant'&&!s.clip)return;
+  mode=mode===id?'':id;picked='';sound('tap');render();return
+ }
+ if(/^o\d/.test(id)){
+  let i=+id.slice(1),slot=ready(s).find(e=>e[1]===i);
+  if(slot&&!mode&&!picked){perform((special?'r':'c')+slot[0]);return}
+  if(hints[i]){
+   let m=hints[i][0];mode='';picked=m.slice(1,3);keyFocus='b:'+m.slice(3);sound('tap');render();return
+  }
+  if(!slot){previewOrder=previewOrder===i?-1:i;sound('tap');render();return}
+  resetUI();render();return
+ }
+ let item=id.slice(2);
+ if(mode==='spray'&&(id.startsWith('b:')||id.startsWith('c:'))){
+  let k=item[0];if(!bed(s,k))return;
+  if(picked&&picked!==k){perform('t'+picked+k);return}
+  picked=picked?'':k
+ }else if(id.startsWith('c:')){
+  if(picked||mode){resetUI();render();return}
+  if(branches(s).includes(item)&&(!freshStart()||item==='A'))perform((special?'r':'c')+item);
+  return
+ }else if(id.startsWith('b:')&&!freshStart()){
+  if(mode==='plant'){
+   if(petal(s,item).toUpperCase()!==s.clip)perform('v'+item);
+   return
+  }
+  if(picked&&picked!==item&&petal(s,picked)!==petal(s,item)){perform('g'+picked+item);return}
+  picked=picked===item?'':item
+ }
+ keyFocus=oldFocus;sound('tap');render()
+}
+function target(e){
+ const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-id]'),id=el?.dataset.id;
+ return tabs.includes(id)?id:''
+}
+function focusGame(){try{game.focus({preventScroll:true})}catch{}}
+game.onpointerdown=e=>{
+ if(e.button!==0)return;
+ e.preventDefault();wake();focusGame();down=target(e);keyFocus='';
+ if(down.startsWith('b:')&&!picked&&(!mode||mode==='flower'))game.style.cursor='grabbing';
+ game.setPointerCapture(e.pointerId)
+};
+game.onpointermove=e=>{
+ const id=target(e);
+ if(e.pointerType==='touch'&&!down)return;
+ if(hover===id&&!keyFocus)return;
+ hover=id;keyFocus='';
+ if(down.startsWith('b:')&&id!==down&&id.startsWith('b:')&&(!mode||mode==='flower'))picked=down.slice(2);
+ render()
+};
+game.onpointercancel=()=>{down='';game.style.cursor=''};
+game.onpointerup=e=>{
+ let id=target(e),a=down;down='';game.style.cursor='';
+ if(performance.now()<pauseUntil)return;
+ if(a===id){act(id);return}
+ if(inPlay()&&a.startsWith('b:')&&id.startsWith('b:')&&(!mode||mode==='flower')){
+  let u=a.slice(2),v=id.slice(2);
+  if(petal(s,u)!==petal(s,v))perform('g'+u+v);else{picked='';render()}
+ }
+};
+game.onpointerleave=()=>{if(hover&&!down){hover='';render()}};
+function focusList(list,delta){
+ if(!list.length)return;
+ let i=list.indexOf(keyFocus||hover);keyFocus=list[i<0?delta<0?list.length-1:0:(i+delta+list.length)%list.length];hover='';render()
+}
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const ch=e.key.toLowerCase();
+ if(!['tab','escape','enter',' ','arrowright','arrowleft','arrowup','arrowdown','1','2'].includes(ch)&&!(/^[abcdefgvrzhmx]$/.test(ch)))return;
+ e.preventDefault();wake();if(e.repeat&&!ch.startsWith('arrow')&&ch!=='tab')return;
+ if(ch==='m'){act('sound');return}
+ if(ch==='escape'){
+  if(modal||picked||mode||special||previewOrder>=0){resetUI();render()}
+  else act('menu');
+  return
+ }
+ if(ch==='h'){act(modal==='help'?'back':'help');return}
+ if(ch==='tab'){focusList(tabs,e.shiftKey?-1:1);return}
+ if(ch.startsWith('arrow')){
+  let list=!inPlay()?tabs:freshStart()?['c:A']:ch==='arrowup'||ch==='arrowdown'?branches(s).map(k=>'c:'+k).filter(x=>tabs.includes(x)):buds(s).map(b=>'b:'+b);
+  focusList(list,['arrowleft','arrowup'].includes(ch)?-1:1);return
+ }
+ if(ch==='enter'||ch===' '){
+  let id=keyFocus||hover;
+  if(!tabs.includes(id))id=inPlay()?'c:'+preview().k:tabs[0];
+  if(performance.now()>pauseUntil)act(id);return
+ }
+ if(modal)return;
+ if(run.pre){if('12'.includes(ch))act(tabs[+ch-1]);return}
+ if(ch==='z'){undo();return}
+ if(ch==='x'){resetDay();return}
+ if(!inPlay())return;
+ let key=ch.toUpperCase();
+ if('ABCDEF'.includes(key)&&tabs.includes('c:'+key))act('c:'+key);
+ else if(ch==='g')act('spray');else if(ch==='v')act('plant');else if(ch==='r')act('root')
+});
+makeArt();scene(s.d);refresh();focusGame();
+</script></body></html>
+<!--
+# One More Turn licensing
+
+The MIT license in LICENSE covers the original source code of the arcade,
+all five games and the build tools. This includes code for drawing graphics
+and synthesizing audio.
+
+The MIT grant excludes artwork, illustrations, character designs, sprites,
+animations, screenshots, music, compositions, sound recordings, dialogue
+and narrative text. This applies even when a file embeds these materials
+as data, drawing instructions or musical notes. Their respective owners
+reserve all rights unless a separate license permits reuse.
+
+The arcade background and five illustrated covers use OpenAI image generation.
+Jersey 10 and DM Sans retain their own SIL Open Font Licenses in
+site/art/jersey.txt and site/art/dm-sans-LICENSE.txt. The arcade also
+includes both font notices under Credits.
+
+MIT License
+
+Copyright (c) 2026 dills122
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

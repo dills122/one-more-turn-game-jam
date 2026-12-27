@@ -1,0 +1,57 @@
+[
+  {
+    "team": "Skipper",
+    "name": "Hold Paws!",
+    "accent": "#55e7fd",
+    "genre": "River rescue",
+    "promise": "Eight otters, one living dam. Catch the current and steer a flock of ducklings home without sending the rest over the falls.",
+    "hook": "Steer ducklings home with a chain of otters.",
+    "first": "Hold the otter with the red cap. Keep holding as you steer the line. Send yellow ducks to yellow and pink to pink. The dotted lines predict where they’ll go.",
+    "keys": "Move the mouse and hold to form a dam. Release to dive. Use arrows or WASD and Shift for keyboard play. Space parks two otters. E rewinds, R retries, Esc pauses, B opens the atlas, T returns to your trip and M toggles sound. After a failure, H offers calmer water.",
+    "hint": "Sometimes the best way to help is to dive and get out of the way. Watch for ducklings headed to the middle nest."
+  },
+  {
+    "team": "Copper",
+    "name": "Going, Going, Goblin!",
+    "accent": "#c99bff",
+    "genre": "Auction strategy",
+    "promise": "Work a wizard’s estate sale. Every magical item starts working as soon as it sells, and the highest bid can ruin the room.",
+    "hook": "Get rich selling cursed treasures.",
+    "first": "Click a raised paddle to accept that bid. Keep calling bids or hit SOLD to bring down the gavel. Watch the purses after the sale.",
+    "keys": "Pick bidders with 1–4. Space sells and advances. Z undoes, R retries a lot, L opens the ledger, B arms a power, M toggles sound. Esc opens the menu.",
+    "hint": "Instead of getting the highest price on every item, try giving the glove and the mint to the same bidder. Let their rivals outbid them."
+  },
+  {
+    "team": "Gumball",
+    "name": "Pocket Taffy",
+    "accent": "#ff82ba",
+    "genre": "Candy billiards",
+    "promise": "Sink each sweet in its matching mouth. Every shot leaves a string of gum that can block the next ball or fling it for free.",
+    "hook": "Sink candy with a slingshot made of gum.",
+    "first": "Pull the red heart to the left and release. Then pull the new pink string down to send the star up for free.",
+    "keys": "Drag back and release. With keys, use Space to aim and fire, Q/E to cycle, arrows for angle and power, F for strings. Z undoes, R retries, G opens the tour and M toggles sound. Press N for a hint after two retries.",
+    "hint": "A miss can put the string exactly where you want it. Try shooting under several candies instead of straight into a mouth."
+  },
+  {
+    "team": "Lantern",
+    "name": "The Last Edition",
+    "accent": "#ffbb64",
+    "genre": "Newsroom strategy",
+    "promise": "Get the islanders off a sinking island. Swap words on the front page and watch every headline come true, as you go to press.",
+    "hook": "Rewrite the headlines to save a sinking island.",
+    "first": "Click GRAIN, then PRINT. Watch where the flood sends the logs. Swap the guards back before you print a second flood.",
+    "keys": "Click or drag words to swap. G changes the guard, B the boat, D the dock. Enter prints, U undoes, R retries, A opens the atlas, M toggles sound.",
+    "hint": "You don’t have to launch a boat every day. A day spent stockpiling timber can get a whole village into one ferry."
+  },
+  {
+    "team": "Orchid",
+    "name": "Snip Shop",
+    "accent": "#80f5b4",
+    "genre": "Botanical puzzle",
+    "promise": "Pay the rent with bouquets from a single flowering plant. Each cut changes the colors you’ll have for tomorrow’s customers.",
+    "hook": "Cut clever bouquets to pay the rent.",
+    "first": "Click the glowing scissors. Look at what grew back, then hover another cut to see which bouquet it will make possible.",
+    "keys": "Click two flowers to trade, or drag one onto another. A–F cut stems, Z undoes, X retries, H opens help and M toggles sound. Esc opens the market menu.",
+    "hint": "Hover a wedding order and look for the suggested swap. Selling everything on one stem can open a more valuable order farther down."
+  }
+]

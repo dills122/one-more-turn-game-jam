@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>One More Turn · After Hours Arcade</title>
+<link rel="icon" href="art/stick.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="lobby">
+<header><div class="wrap">
+<a class="brand" href="#lobby"><img alt="" src="art/stick.svg">After Hours Arcade</a>
+<nav><a href="#lobby" aria-current="page">Games</a><button data-modal="log">Jam log</button><button data-modal="results">Results</button></nav>
+<button class="btn pick" data-modal="vote"><span class="star"></span>My pick</button>
+</div></header>
+<main id="games">
+<div id="hero"><div class="wrap">
+<div class="hero-text">
+<div class="issue">GAME JAM 2026</div>
+<h1><img alt="One More Turn" src="art/title.svg"></h1>
+<div class="theme"><strong>THEME</strong> Unintended Consequences</div>
+</div></div></div>
+<section class="wrap">
+<div class="sectionhead"><h2><i></i>Select a game</h2><hr><button class="btn" id="random"><svg viewBox="0 0 20 20" width="22" aria-hidden="true"><g transform="rotate(-13 10 10)"><rect fill="currentColor" x="2" y="2" width="16" height="16" rx="3"/><path stroke="#201337" stroke-width="2.9" d="M5 6h2.5M12.5 6H15M8.75 10h2.5M5 14h2.5M12.5 14H15"/></g></svg>Surprise me</button></div>
+<div id="cards"></div>
+</section>
+</main>
+<footer class="wrap"><div><span class="dot"></span>5 games <b>·</b> Offline ready <b>·</b> Desktop recommended</div><button data-modal="credits">Credits</button></footer>
+</div>
+<aside id="stage" hidden>
+<div id="toolbar">
+<button class="btn" id="back">‹ Arcade</button>
+<strong id="playing"></strong>
+<button id="controls" class="btn">Controls</button>
+<button id="love" class="btn"></button>
+<button id="expand" aria-label="Fullscreen" title="Fullscreen" class="btn"><svg viewBox="0 0 20 20" width="18"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 8V2H8M12 2H18V8M2 12V18H8M12 18H18V12"/></svg></button>
+</div><div id="cabinet"></div>
+</aside>
+<dialog id="pop"><button class="close btn" aria-label="Close">×</button><article></article></dialog>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>

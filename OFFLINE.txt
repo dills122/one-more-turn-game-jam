@@ -1,0 +1,12 @@
+ONE MORE TURN  /  AFTER HOURS ARCADE
+Theme – Unintended Consequences
+
+Open index.html in a desktop browser. No server, account, or internet needed.
+The game covers start each entry. Use the i buttons to see controls and download a separate copy. The games folder also contains the five individual HTML files and their instructions.
+
+Progress and your pick stay in your browser where local storage is allowed. Keep using the same file in the same browser to continue. Saves may differ between the arcade and individual games. Exported copies start fresh.
+
+Results are sealed until you choose to open them. The judge’s notes contain spoilers.
+
+The MIT license covers code only. See LICENSE and NOTICE.md for details.
+Open Credits in the arcade for the font licenses.
