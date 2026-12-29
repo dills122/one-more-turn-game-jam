@@ -18,6 +18,19 @@ Use a desktop browser with a mouse and keyboard. Click a cover to play or use it
 | [The Last Edition](https://dills122.github.io/one-more-turn-game-jam/games/Lantern/) | Lantern | Swap two words in the headlines and print tomorrow’s reality. |
 | [Snip Shop](https://dills122.github.io/one-more-turn-game-jam/games/Orchid/) | Orchid | Cut a bouquet and watch which colors grow back. You have five moves to make rent. |
 
+## Scoreboards
+
+Snip Shop got a public scoreboard after the jam: the profit of a whole season, for today, this week and all time.
+
+- **A name is optional.** Choose **Skip** and your profit stays on your device.
+- **Everyone can see your name and profit**, so don't use your full name. **Change name** beside your result also lets you remove all your scores.
+- **One name works in every game** on this site that shares these scoreboards.
+- **The game plays the same without a connection.** A season that couldn't be posted is sent the next time you open the game, if that is within a day.
+
+Snip Shop contacts `scores.shwimp.dev` when it shows the scoreboard, starts the last market or posts a profit. If you choose a name, the service stores that name, your best scores, and your rounds from the last 7 days. It also keeps a scrambled fingerprint of your network and browser type for 30 days, to limit spam and to recognize you if you clear your browser. It never stores your network address.
+
+The scoreboard is [Scorecade](https://github.com/dills122/scorecade), which is part of the game's one file.
+
 ## Play offline
 
 Download [One-More-Turn.html](https://github.com/dills122/one-more-turn-game-jam/releases/download/v1.0.0/One-More-Turn.html) and open it in your browser for the entire arcade in one file. Or extract [One-More-Turn.zip](https://github.com/dills122/one-more-turn-game-jam/releases/download/v1.0.0/One-More-Turn.zip) for the arcade, individual games, instructions and license notices. Open the extracted `index.html` to start.
