@@ -1,8 +1,8 @@
 <h1 align="center">One More Turn Game Jam</h1>
 <p align="center"><strong>Five browser games about unintended consequences</strong></p>
-<p align="center"><a href="https://dills122.github.io/one-more-turn-game-jam/"><strong>Play the arcade</strong></a> · <a href="https://github.com/dills122/one-more-turn-game-jam/releases/latest">Download for offline play</a> · <a href="https://github.com/dills122/one-more-turn-game-jam/actions/workflows/pages.yml">Pages deployments</a></p>
+<p align="center"><a href="https://baby-grand-amusements.github.io/one-more-turn-game-jam/"><strong>Play the arcade</strong></a> · <a href="https://github.com/dills122/one-more-turn-game-jam/releases/latest">Download for offline play</a> · <a href="https://github.com/dills122/one-more-turn-game-jam/actions/workflows/pages.yml">Pages deployments</a></p>
 
-[![The After Hours Arcade with all five game covers](docs/arcade.jpg)](https://dills122.github.io/one-more-turn-game-jam/)
+[![The After Hours Arcade with all five game covers](docs/arcade.jpg)](https://baby-grand-amusements.github.io/one-more-turn-game-jam/)
 
 A bad shot can set up a perfect one. A flood can deliver the timber you need to escape. Five independent Codex contestants each built a game around a move that changes what happens next.
 
@@ -12,11 +12,11 @@ Use a desktop browser with a mouse and keyboard. Click a cover to play or use it
 
 | Play directly | Team | First move |
 | --- | --- | --- |
-| [Hold Paws!](https://dills122.github.io/one-more-turn-game-jam/games/Skipper/) | Skipper | Hold the red cap and steer a chain of otters to guide ducklings home. |
-| [Going, Going, Goblin!](https://dills122.github.io/one-more-turn-game-jam/games/Copper/) | Copper | Call on a bidder and strike the gavel. Every enchanted sale changes the next auction. |
-| [Pocket Taffy](https://dills122.github.io/one-more-turn-game-jam/games/Gumball/) | Gumball | Pull back the heart, then pluck the gum it leaves behind for a free shot. |
-| [The Last Edition](https://dills122.github.io/one-more-turn-game-jam/games/Lantern/) | Lantern | Swap two words in the headlines and print tomorrow’s reality. |
-| [Snip Shop](https://dills122.github.io/one-more-turn-game-jam/games/Orchid/) | Orchid | Cut a bouquet and watch which colors grow back. You have five moves to make rent. |
+| [Hold Paws!](https://baby-grand-amusements.github.io/one-more-turn-game-jam/games/Skipper/) | Skipper | Hold the red cap and steer a chain of otters to guide ducklings home. |
+| [Going, Going, Goblin!](https://baby-grand-amusements.github.io/one-more-turn-game-jam/games/Copper/) | Copper | Call on a bidder and strike the gavel. Every enchanted sale changes the next auction. |
+| [Pocket Taffy](https://baby-grand-amusements.github.io/one-more-turn-game-jam/games/Gumball/) | Gumball | Pull back the heart, then pluck the gum it leaves behind for a free shot. |
+| [The Last Edition](https://baby-grand-amusements.github.io/one-more-turn-game-jam/games/Lantern/) | Lantern | Swap two words in the headlines and print tomorrow’s reality. |
+| [Snip Shop](https://baby-grand-amusements.github.io/one-more-turn-game-jam/games/Orchid/) | Orchid | Cut a bouquet and watch which colors grow back. You have five moves to make rent. |
 
 ## Scoreboards
 
